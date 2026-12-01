@@ -38,6 +38,22 @@ describe("Ideas", () => {
     expect(JSON.parse(String(call[1].body))).toEqual({ path: "ideas/2026-12-01_lens.md", status: "exploring" });
   });
 
+  it("drops a note into the inbox and offers sorting", async () => {
+    const fetchMock = vi.fn(async (url: string) => url === "/api/ideas"
+      ? json({ ...DATA, inbox: [{ stamp: "2026-12-01 21:00", text: "old note" }] }) : json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const onPrompt = vi.fn();
+    render(<Ideas onAsk={() => {}} onPrompt={onPrompt} />);
+    expect(await screen.findByText("1 waiting")).toBeTruthy();
+    fireEvent.change(screen.getByPlaceholderText(/Drop a note here/), { target: { value: "new thought" } });
+    fireEvent.click(screen.getByText("Add to inbox"));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/ideas/inbox")).toBe(true));
+    const call = fetchMock.mock.calls.find(([u]) => u === "/api/ideas/inbox")! as unknown as [string, RequestInit];
+    expect(JSON.parse(String(call[1].body))).toEqual({ text: "new thought" });
+    fireEvent.click(screen.getByText("Sort inbox now"));
+    expect(onPrompt.mock.calls[0][0]).toContain("ideas_sort.md");
+  });
+
   it("sends the compare prompt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json(DATA)));
     const onPrompt = vi.fn();

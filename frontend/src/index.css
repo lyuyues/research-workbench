@@ -667,3 +667,7 @@ button.tag { cursor: pointer; }
 .idea-row-cards { display: flex; flex-wrap: wrap; gap: 8px; }
 .idea-card.compact { margin: 0; padding: 6px 10px; display: flex; gap: 8px; align-items: center; }
 .idea-card.compact .idea-title { font-weight: 500; font-size: 13px; }
+.idea-inbox { margin-bottom: 16px; }
+.idea-inbox textarea { width: 100%; font: inherit; font-size: 13px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
+.idea-inbox-bar { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
+.idea-inbox-bar details ul { margin: 4px 0; padding-left: 18px; }

@@ -9,7 +9,7 @@ export interface Idea {
 interface Group { name: string; note: string; main: boolean }
 interface IdeasData {
   ideas: Idea[]; statuses: string[]; insights: string; readme: string | null;
-  backbone?: string; first_step?: string; groups?: Group[];
+  backbone?: string; first_step?: string; groups?: Group[]; inbox?: { stamp: string; text: string }[];
 }
 
 export const COMPARE: [string, string] = ["Find commonalities",
@@ -18,6 +18,10 @@ export const COMPARE: [string, string] = ["Find commonalities",
   + "rewrite the '## Commonalities & direction' section of ideas/README.md. Keep it short: one backbone, few groups."];
 
 const UNSORTED = "Unsorted";
+
+export const SORT: [string, string] = ["Sort inbox now",
+  "Follow pipeline/prompts/ideas_sort.md: sort the notes in ideas/inbox.md into ideas, update the backbone only if warranted, "
+  + "archive the notes, and tell me what changed."];
 
 /** Ideas board, laid out by the backbone: main groups as columns, the rest as compact rows below. */
 export function Ideas({ onAsk, onPrompt }: PanelProps) {
@@ -28,6 +32,7 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
   const [details, setDetails] = useState(false);
   const [title, setTitle] = useState("");
   const [oneliner, setOneliner] = useState("");
+  const [note, setNote] = useState("");
   const data = d.data;
 
   const add = async () => {
@@ -37,6 +42,11 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
     if (!r.ok) { setMsg(j?.detail ?? `HTTP ${r.status}`); return; }
     setTitle(""); setOneliner(""); setAdding(false); d.reload();
     if (j?.path) setOpen(j.path);
+  };
+  const drop = async () => {
+    const err = await postJson("/api/ideas/inbox", { text: note });
+    if (err) { setMsg(err); return; }
+    setNote(""); d.reload();
   };
   const setStatus = async (path: string, status: string) => {
     const err = await postJson("/api/ideas/status", { path, status });
@@ -103,6 +113,25 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
           )}
           {data.readme && <button className="linkish small" onClick={() => setOpen(data.readme)}>open README</button>}
           {details && <div className="idea-notes"><Markdown text={data.insights} base="ideas/README.md" /></div>}
+        </section>
+      )}
+
+      {data && (
+        <section className="idea-inbox">
+          <textarea placeholder="Drop a note here — anything. It is sorted into ideas tonight (23:00), and the backbone is updated only if the note changes it."
+            rows={note ? 4 : 2} value={note} onChange={(e) => setNote(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter" && (e.metaKey || e.ctrlKey) && note.trim()) { e.preventDefault(); void drop(); } }} />
+          <div className="idea-inbox-bar">
+            <button disabled={!note.trim()} onClick={drop}>Add to inbox</button>
+            {(data.inbox?.length ?? 0) > 0 && (
+              <>
+                <details className="small"><summary>{data.inbox!.length} waiting</summary>
+                  <ul>{data.inbox!.map((n, k) => <li key={k}><span className="muted">{n.stamp}</span> {n.text.slice(0, 200)}</li>)}</ul>
+                </details>
+                <button className="quick" onClick={() => onPrompt(SORT[1])}>{SORT[0]}</button>
+              </>
+            )}
+          </div>
         </section>
       )}
 

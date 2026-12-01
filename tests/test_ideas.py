@@ -39,7 +39,7 @@ def test_list_parses_front_matter_and_insights(tmp_path):
 
 def test_list_without_folder(tmp_path):
     assert Ideas(tmp_path).list() == {"ideas": [], "statuses": ["seed", "exploring", "scoped", "project", "parked"],
-                                      "insights": "", "readme": None, "backbone": "", "first_step": "", "groups": []}
+                                      "insights": "", "readme": None, "inbox": [], "backbone": "", "first_step": "", "groups": []}
 
 
 def test_groups_file(tmp_path):
@@ -81,3 +81,13 @@ def test_title_without_ascii_gets_fallback_slug(tmp_path):
 def test_rejects_other_paths(tmp_path, bad):
     with pytest.raises(ValueError):
         Ideas(tmp_path).set_status(bad, "seed")
+
+
+def test_inbox_append_and_list(tmp_path):
+    ideas = Ideas(tmp_path)
+    ideas.add_inbox("first thought")
+    ideas.add_inbox("second\n### not a header")
+    notes = ideas.list()["inbox"]
+    assert [n["text"] for n in notes] == ["first thought", "second\n\\### not a header"]
+    with pytest.raises(ValueError):
+        ideas.add_inbox("   ")

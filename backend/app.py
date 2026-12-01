@@ -114,6 +114,10 @@ class IdeaNew(BaseModel):
     slug: str = Field(default="", max_length=60)
 
 
+class IdeaNote(BaseModel):
+    text: str = Field(min_length=1, max_length=50_000)
+
+
 class IdeaStatus(BaseModel):
     path: str = Field(max_length=200)
     status: str = Field(max_length=20)
@@ -500,6 +504,13 @@ def create_app(settings: Settings) -> FastAPI:
         oplog.append("user", "idea added", f"{rel}: {req.title[:120]}")
         schedule_snapshot(f"web: idea added {rel}")
         return {"ok": True, "path": rel}
+
+    @app.post("/api/ideas/inbox")
+    async def idea_inbox(req: IdeaNote) -> dict:
+        await edit(ideas.add_inbox, req.text)
+        oplog.append("user", "idea note dropped in inbox", req.text[:160])
+        schedule_snapshot("web: idea inbox note")
+        return {"ok": True}
 
     @app.post("/api/ideas/status")
     async def idea_status(req: IdeaStatus) -> dict:

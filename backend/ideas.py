@@ -18,6 +18,7 @@ from ruamel.yaml import YAML
 TZ = ZoneInfo(os.environ.get("RP_TZ", "UTC"))
 DIR = "ideas"
 README = "README.md"
+INBOX = "inbox.md"  # raw notes dropped from the panel; sorted into ideas by the agent (pipeline/prompts/ideas_sort.md)
 GROUPS = "groups.yaml"  # backbone sentence + ordered groups ({name, note, main}); ideas name theirs in `group:`
 STATUSES = ("seed", "exploring", "scoped", "project", "parked")
 KINDS = ("research", "engineering")  # engineering = no research angle found yet
@@ -152,7 +153,32 @@ class Ideas:
             if m:
                 insights = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
         return {"ideas": ideas, "statuses": list(STATUSES), "insights": insights,
-                "readme": f"{DIR}/{README}" if readme.is_file() else None, **self._groups()}
+                "readme": f"{DIR}/{README}" if readme.is_file() else None, "inbox": self.inbox(), **self._groups()}
+
+    def inbox(self) -> list[dict]:
+        """Notes waiting to be sorted: one '### <stamp>' block each in ideas/inbox.md."""
+        p = self.dir / INBOX
+        if not p.is_file():
+            return []
+        out = []
+        for m in re.finditer(r"^### ([^\n]*)\n(.*?)(?=^### |\Z)", p.read_text(encoding="utf-8"), re.S | re.M):
+            if m.group(2).strip():
+                out.append({"stamp": m.group(1).strip(), "text": m.group(2).strip()})
+        return out
+
+    def add_inbox(self, text: str) -> None:
+        text = text.strip()
+        if not text:
+            raise ValueError("the note is empty")
+        if len(text) > 50_000:
+            raise ValueError("the note is too long")
+        text = re.sub(r"^###", "\\###", text, flags=re.M)  # keep block markers unambiguous
+        p = self.dir / INBOX
+        head = p.read_text(encoding="utf-8") if p.is_file() else (
+            "# Ideas inbox\n\nRaw notes dropped from the Ideas panel. The agent sorts them into ideas and moves them "
+            "to inbox_archive.md.\n\n")
+        stamp = datetime.now(TZ).strftime("%Y-%m-%d %H:%M")
+        _atomic(p, head.rstrip() + f"\n\n### {stamp}\n{text}\n")
 
     def _groups(self) -> dict:
         p = self.dir / GROUPS
