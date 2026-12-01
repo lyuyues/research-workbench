@@ -6,7 +6,7 @@ interface P { id: string; title: string }
  *  listed at the top level after the groups; a group with one visible panel shows as that panel. */
 export const NAV_GROUPS: { id: string; title: string; panels: string[]; labels?: Record<string, string> }[] = [
   { id: "g-today", title: "Today", panels: ["today"] },
-  { id: "g-projects", title: "Projects", panels: ["projects", "writing"], labels: { projects: "Overview" } },
+  { id: "g-projects", title: "Projects", panels: ["projects", "ideas", "writing"], labels: { projects: "Overview" } },
   { id: "g-meetings", title: "Meetings", panels: ["meetings", "weekly"] },
   { id: "g-story", title: "Story canvas", panels: ["story"] },
   { id: "g-reading", title: "Reading", panels: ["literature", "trends", "reading", "books", "audiobooks", "brain"], labels: { reading: "Papers" } },

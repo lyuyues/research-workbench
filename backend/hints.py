@@ -25,14 +25,14 @@ PANEL_HINTS = {
              "entries, newest first, with '### Tasks', '### Habits', '### Notes for Claude' and '### Claude reply' sections; "
              "answer the notes under '### Claude reply' as '> ' lines) and open 🔴 tasks from "
              "research_tasks.md. Task IDs look like <CODE>-<n> (e.g. P-1.2) where CODE comes from projects.yaml.",
-    "projects": "The Projects panel shows research_tasks.md (dashboard, milestones, progress log) per project in "
-                "projects.yaml."
-                " Its second tab is Ideas: " "Ideas = <research root>/ideas/: one markdown file per idea (YYYY-MM-DD_<slug>.md, YAML front "
+    "ideas": "The Ideas panel = <research root>/ideas/: one markdown file per idea (YYYY-MM-DD_<slug>.md, YAML front "
              "matter: id, title, status seed|exploring|scoped|project|parked, kind research|engineering (engineering = no research angle found yet), created, updated, tags, related). "
-             "ideas/README.md holds the '## Commonalities & direction' section shown on top of the Ideas tab: when asked to "
+             "ideas/README.md holds the '## Commonalities & direction' section shown on top of the panel: when asked to "
              "compare ideas, read every idea file and the projects' key docs, then rewrite only that section (shared themes, "
              "connections, overlap with current projects, suggested next direction with a reason). Don't change the "
              "owner's wording in idea files unless asked; bump `updated:` when you edit one.",
+    "projects": "The Projects panel shows research_tasks.md (dashboard, milestones, progress log) per project in "
+                "projects.yaml.",
     "story": "Story canvas = <project dir>/story/canvas.json: a board that links the paper's argument (claims, "
              "sections) to evidence cards from the study. When the user says 'Review canvas <project>': read the file, "
              "check which evidence supports which claim, what is missing (gap cards) and what reviewers will ask "
