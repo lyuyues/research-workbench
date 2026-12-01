@@ -30,6 +30,7 @@ from .roles import OWNER_LOCAL, AccessList, User, strip_tex_comments, viewer_may
 from .settings import Settings
 from .story import Story
 from .projects import Projects
+from .ideas import IdeaConflict, Ideas
 from .meetings import MeetingConflict, Meetings
 from .timeline import Timeline, calendar_group
 from .trends import Trends
@@ -105,6 +106,23 @@ def checkbox_allowed(path: str) -> bool:
 class MeetingQuestion(BaseModel):
     kind: Literal["advisor", "group"]
     text: str = Field(min_length=1, max_length=2000)
+
+
+class IdeaNew(BaseModel):
+    title: str = Field(min_length=1, max_length=200)
+    oneliner: str = Field(default="", max_length=2000)
+    slug: str = Field(default="", max_length=60)
+
+
+class IdeaStatus(BaseModel):
+    path: str = Field(max_length=200)
+    status: str = Field(max_length=20)
+
+
+class IdeaSave(BaseModel):
+    path: str = Field(max_length=200)
+    text: str = Field(min_length=1, max_length=200_000)
+    expect: str = Field(default="", max_length=400_000)
 
 
 class MeetingNotes(BaseModel):
@@ -469,6 +487,36 @@ def create_app(settings: Settings) -> FastAPI:
         out = await view(timeline.view)
         out["google"] = None  # no calendar in the public edition
         return out
+
+    ideas = Ideas(settings.research_root)
+
+    @app.get("/api/ideas")
+    async def get_ideas() -> dict:
+        return await view(ideas.list)
+
+    @app.post("/api/ideas")
+    async def new_idea(req: IdeaNew) -> dict:
+        rel = await edit(ideas.create, req.title, req.oneliner, req.slug)
+        oplog.append("user", "idea added", f"{rel}: {req.title[:120]}")
+        schedule_snapshot(f"web: idea added {rel}")
+        return {"ok": True, "path": rel}
+
+    @app.post("/api/ideas/status")
+    async def idea_status(req: IdeaStatus) -> dict:
+        await edit(ideas.set_status, req.path, req.status)
+        oplog.append("user", "idea status", f"{req.path} → {req.status}")
+        schedule_snapshot(f"web: idea status {req.path}")
+        return {"ok": True}
+
+    @app.post("/api/ideas/save")
+    async def idea_save(req: IdeaSave) -> dict:
+        try:
+            await edit(ideas.save, req.path, req.text, req.expect)
+        except IdeaConflict as exc:
+            raise HTTPException(409, str(exc))
+        oplog.append("user", "idea saved", req.path)
+        schedule_snapshot(f"web: idea saved {req.path}")
+        return {"ok": True}
 
     meetings = Meetings(settings.research_root, projects)
 

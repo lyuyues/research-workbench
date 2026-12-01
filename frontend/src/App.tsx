@@ -9,6 +9,7 @@ import { SystemLog } from "./SystemLog";
 import { Automation } from "./Automation";
 import { Today } from "./Today";
 import { Projects } from "./Projects";
+import { Ideas } from "./Ideas";
 import { Literature } from "./Literature";
 import { Trends } from "./Trends";
 import { Reading } from "./Reading";
@@ -199,6 +200,7 @@ function MainApp() {
               : current?.id === "story" ? <Story onAsk={ask} onPrompt={prompt} />
               : current?.id === "today" ? <Today onAsk={ask} onPrompt={prompt} onReply={reply} onRun={run} />
               : current?.id === "projects" ? <Projects onAsk={ask} onPrompt={prompt} />
+              : current?.id === "ideas" ? <Ideas onAsk={ask} onPrompt={prompt} />
               : current?.id === "literature" ? <Literature onAsk={ask} onPrompt={prompt} />
               : current?.id === "trends" ? <Trends onAsk={ask} onPrompt={prompt} onReply={reply} />
               : current?.id === "reading" ? <Reading onAsk={ask} onPrompt={prompt} />

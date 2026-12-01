@@ -1,0 +1,56 @@
+// @vitest-environment jsdom
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { Ideas } from "./Ideas";
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); });
+const json = (x: unknown, status = 200) => new Response(JSON.stringify(x), { status });
+
+const DATA = {
+  statuses: ["seed", "exploring", "scoped", "project", "parked"], insights: "- **shared** theme", readme: "ideas/README.md",
+  ideas: [
+    { path: "ideas/2026-12-01_lens.md", id: "I-LENS", title: "Purpose lens", status: "seed", created: "2026-12-01",
+      updated: "2026-12-01", tags: ["AR"], related: [], summary: "A lens for the agent.", open_next: 2, mtime: 0 },
+    { path: "ideas/2026-11-01_cam.md", id: "I-CAM", title: "Camera layers", status: "parked", created: "2026-11-01",
+      updated: "2026-11-01", tags: ["camera"], related: [], summary: "", open_next: 0, mtime: 0 },
+  ],
+};
+
+describe("Ideas", () => {
+  it("shows insights and cards by status, and changes a status", async () => {
+    const fetchMock = vi.fn(async (url: string) => url === "/api/ideas" ? json(DATA) : json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Ideas onAsk={() => {}} onPrompt={() => {}} />);
+    expect(await screen.findByText("Purpose lens")).toBeTruthy();
+    expect(screen.getByText("shared")).toBeTruthy();
+    expect(screen.getByText("Camera layers")).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("status of Purpose lens"), { target: { value: "exploring" } });
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/ideas/status")).toBe(true));
+    const call = fetchMock.mock.calls.find(([u]) => u === "/api/ideas/status")! as unknown as [string, RequestInit];
+    expect(JSON.parse(String(call[1].body))).toEqual({ path: "ideas/2026-12-01_lens.md", status: "exploring" });
+  });
+
+  it("filters by tag and sends the compare prompt", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => json(DATA)));
+    const onPrompt = vi.fn();
+    render(<Ideas onAsk={() => {}} onPrompt={onPrompt} />);
+    await screen.findByText("Purpose lens");
+    fireEvent.click(screen.getAllByText("camera")[0]);
+    await waitFor(() => expect(screen.queryByText("Purpose lens")).toBeNull());
+    fireEvent.click(screen.getByText("Find commonalities"));
+    expect(onPrompt.mock.calls[0][0]).toContain("Commonalities & direction");
+  });
+
+  it("creates an idea", async () => {
+    const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
+      url === "/api/ideas" && init?.method === "POST" ? json({ ok: true, path: "ideas/2026-12-01_new.md" })
+        : url.startsWith("/api/file") ? json({ text: "---\nid: x\n---\n# New", mtime: 0 }) : json(DATA));
+    vi.stubGlobal("fetch", fetchMock);
+    render(<Ideas onAsk={() => {}} onPrompt={() => {}} />);
+    fireEvent.click(await screen.findByText("+ New idea"));
+    fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "New" } });
+    fireEvent.click(screen.getByText("Create"));
+    await waitFor(() => expect(fetchMock.mock.calls.some(([u, i]) => u === "/api/ideas" && i?.method === "POST")).toBe(true));
+    expect(await screen.findByText("ideas/2026-12-01_new.md")).toBeTruthy();
+  });
+});

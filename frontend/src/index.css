@@ -638,3 +638,20 @@ button.tag { cursor: pointer; }
   color: var(--bg); border: 0; border-radius: 999px; padding: 8px 16px; }
 .layout.immersive .drawer-hide { display: inline-block; }
 .brain-frame { flex: 1; width: 100%; height: 100%; border: 0; display: block; background: #000; }
+
+/* Ideas panel: commonalities card on top, then a board with one column per status */
+.idea-new { display: flex; flex-direction: column; gap: 8px; }
+.idea-new input, .idea-new textarea { font: inherit; padding: 6px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--text); }
+.idea-new button { align-self: flex-start; }
+.idea-insights { margin-bottom: 12px; }
+.idea-tags { display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0; }
+.chip { border: 1px solid var(--line); border-radius: 999px; padding: 1px 8px; background: var(--tool); color: var(--muted); font-size: 11px; }
+button.chip.active { background: var(--user); color: var(--accent); border-color: var(--accent); }
+.idea-board { display: grid; grid-template-columns: repeat(5, minmax(180px, 1fr)); gap: 10px; overflow-x: auto; align-items: start; }
+.idea-col h3 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; margin: 4px 0 8px; color: var(--muted); }
+.idea-col.st-parked { opacity: .7; }
+.idea-card { margin-bottom: 8px; padding: 10px; }
+.idea-card p { margin: 6px 0; }
+.idea-title { font-weight: 600; text-align: left; padding: 0; }
+.idea-actions { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
+.idea-actions select { font: inherit; font-size: 12px; }
