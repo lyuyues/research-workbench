@@ -3,30 +3,31 @@ import { FileView, Inline, Markdown, Notice, Toolbar, postJson, useJson } from "
 import type { PanelProps } from "./common";
 
 export interface Idea {
-  path: string; id: string; title: string; status: string; kind?: string; created: string; updated: string;
+  path: string; id: string; title: string; status: string; kind?: string; group?: string; created: string; updated: string;
   tags: string[]; related: string[]; summary: string; open_next: number; mtime: number;
 }
-interface IdeasData { ideas: Idea[]; statuses: string[]; insights: string; readme: string | null }
+interface Group { name: string; note: string; main: boolean }
+interface IdeasData {
+  ideas: Idea[]; statuses: string[]; insights: string; readme: string | null;
+  backbone?: string; first_step?: string; groups?: Group[];
+}
 
 export const COMPARE: [string, string] = ["Find commonalities",
-  "Read every idea in ideas/ and the active projects' key docs, then rewrite the '## Commonalities & direction' "
-  + "section of ideas/README.md: shared themes, ideas that connect or could merge, overlap with current projects, "
-  + "and which direction to push next (one-line reason each)."];
+  "Read every idea in ideas/ and the active projects' key docs. Then update ideas/groups.yaml (backbone sentence, "
+  + "first_step, ordered groups; main: true = on the backbone), set each idea's `group:` in its front matter, and "
+  + "rewrite the '## Commonalities & direction' section of ideas/README.md. Keep it short: one backbone, few groups."];
 
-const STATUS_HELP: Record<string, string> = {
-  seed: "just captured", exploring: "reading / brainstorming", scoped: "has a concrete first study or build",
-  project: "became a project", parked: "on hold",
-};
+const UNSORTED = "Unsorted";
 
+/** Ideas board, laid out by the backbone: main groups as columns, the rest as compact rows below. */
 export function Ideas({ onAsk, onPrompt }: PanelProps) {
   const d = useJson<IdeasData>("/api/ideas");
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
+  const [details, setDetails] = useState(false);
   const [title, setTitle] = useState("");
   const [oneliner, setOneliner] = useState("");
-  const [tag, setTag] = useState<string | null>(null);
-  const [kind, setKind] = useState<string | null>(null);
   const data = d.data;
 
   const add = async () => {
@@ -53,8 +54,28 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
     );
   }
 
-  const tags = [...new Set((data?.ideas ?? []).flatMap((i) => i.tags))].sort();
-  const shown = (data?.ideas ?? []).filter((i) => (!tag || i.tags.includes(tag)) && (!kind || (i.kind ?? "research") === kind));
+  const groups = data?.groups ?? [];
+  const known = new Set(groups.map((g) => g.name));
+  const inGroup = (name: string) => (data?.ideas ?? []).filter((i) =>
+    name === UNSORTED ? !i.group || !known.has(i.group) : i.group === name);
+  const main = groups.filter((g) => g.main);
+  const side = [...groups.filter((g) => !g.main), { name: UNSORTED, note: "no group yet", main: false }]
+    .filter((g) => inGroup(g.name).length > 0);
+
+  const card = (i: Idea, compact = false) => (
+    <article key={i.path} className={`idea-card${compact ? " compact" : ""} st-${i.status}`}>
+      <button className="idea-title" onClick={() => setOpen(i.path)} title={i.path}>{i.title}</button>
+      {!compact && i.summary && <p className="idea-sum"><Inline text={i.summary} base={i.path} /></p>}
+      <div className="idea-meta">
+        <select aria-label={`status of ${i.title}`} className={`idea-status st-${i.status}`} value={i.status}
+          onChange={(e) => setStatus(i.path, e.target.value)}>
+          {data!.statuses.map((x) => <option key={x} value={x}>{x}</option>)}
+        </select>
+        {i.kind === "engineering" && <span className="chip" title="no research angle found yet">engineering</span>}
+        {!compact && <button className="linkish small" onClick={() => onAsk(`Idea: ${i.title}`, `${i.path}\n\n${i.summary}`)}>ask</button>}
+      </div>
+    </article>
+  );
 
   return (
     <div className="ideas">
@@ -73,56 +94,40 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
       )}
 
       {data && (
-        <section className="card idea-insights">
-          <div className="card-head"><h2>Commonalities &amp; direction</h2>
-            {data.readme && <button className="linkish small" onClick={() => setOpen(data.readme)}>open README</button>}
-            <button className="ask" onClick={() => onAsk("Ideas: commonalities", data.insights || "(empty)")}>Ask agent</button></div>
-          {data.insights ? <Markdown text={data.insights} base="ideas/README.md" />
-            : <p className="muted small">Nothing yet. Click “Find commonalities” to have the agent compare the ideas.</p>}
+        <section className="idea-backbone">
+          <div className="idea-backbone-label">Backbone</div>
+          <div className="idea-backbone-text">{data.backbone || "No backbone yet — click “Find commonalities”."}</div>
+          {data.first_step && <div className="idea-first-step">{data.first_step}</div>}
+          {data.insights && (
+            <button className="linkish small" onClick={() => setDetails((x) => !x)}>{details ? "hide notes" : "notes"}</button>
+          )}
+          {data.readme && <button className="linkish small" onClick={() => setOpen(data.readme)}>open README</button>}
+          {details && <div className="idea-notes"><Markdown text={data.insights} base="ideas/README.md" /></div>}
         </section>
       )}
 
-      <div className="idea-tags small">
-        {[null, "research", "engineering"].map((k) => (
-          <button key={k ?? "all"} className={kind === k ? "chip active" : "chip"} title={k === "engineering" ? "no research angle found yet" : undefined}
-            onClick={() => setKind(k)}>{k ?? "all kinds"}</button>
-        ))}
-      </div>
-      {tags.length > 0 && (
-        <div className="idea-tags small">
-          <button className={!tag ? "chip active" : "chip"} onClick={() => setTag(null)}>all</button>
-          {tags.map((t) => <button key={t} className={tag === t ? "chip active" : "chip"} onClick={() => setTag(tag === t ? null : t)}>{t}</button>)}
+      {data && main.length > 0 && (
+        <div className="idea-pillars" style={{ gridTemplateColumns: `repeat(${main.length}, minmax(0, 1fr))` }}>
+          {main.map((g) => (
+            <div key={g.name} className="idea-pillar">
+              <h3>{g.name} <span className="muted small">{inGroup(g.name).length}</span></h3>
+              {g.note && <div className="idea-note">{g.note}</div>}
+              {inGroup(g.name).map((i) => card(i))}
+            </div>
+          ))}
         </div>
       )}
 
-      {data && (
-        <div className="idea-board">
-          {data.statuses.map((s) => {
-            const col = shown.filter((i) => i.status === s);
-            return (
-              <div key={s} className={`idea-col st-${s}`}>
-                <h3 title={STATUS_HELP[s]}>{s} <span className="muted small">{col.length}</span></h3>
-                {col.map((i) => (
-                  <article key={i.path} className="card idea-card">
-                    <button className="linkish idea-title" onClick={() => setOpen(i.path)}>{i.title}</button>
-                    {i.summary && <p className="small"><Inline text={i.summary} base={i.path} /></p>}
-                    <div className="small muted">
-                      {i.kind === "engineering" && <span className="chip">engineering</span>} {i.id && <code>{i.id}</code>} · {i.updated || i.created}
-                      {i.open_next > 0 && ` · ${i.open_next} next`}
-                    </div>
-                    {i.tags.length > 0 && <div className="idea-tags small">{i.tags.map((t) => <span key={t} className="chip">{t}</span>)}</div>}
-                    <div className="idea-actions">
-                      <select aria-label={`status of ${i.title}`} value={i.status} onChange={(e) => setStatus(i.path, e.target.value)}>
-                        {data.statuses.map((x) => <option key={x} value={x}>{x}</option>)}
-                      </select>
-                      <button className="ask" onClick={() => onAsk(`Idea: ${i.title}`, `${i.path}\n\n${i.summary}`)}>Ask agent</button>
-                    </div>
-                  </article>
-                ))}
-              </div>
-            );
-          })}
-        </div>
+      {data && side.length > 0 && (
+        <>
+          <h2 className="section-title">{main.length ? "Not on the backbone" : "Ideas"}</h2>
+          {side.map((g) => (
+            <div key={g.name} className="idea-row">
+              <div className="idea-row-head">{g.name}{g.note && <span className="muted small"> · {g.note}</span>}</div>
+              <div className="idea-row-cards">{inGroup(g.name).map((i) => card(i, main.length > 0))}</div>
+            </div>
+          ))}
+        </>
       )}
     </div>
   );

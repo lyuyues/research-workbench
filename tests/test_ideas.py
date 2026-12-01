@@ -39,7 +39,17 @@ def test_list_parses_front_matter_and_insights(tmp_path):
 
 def test_list_without_folder(tmp_path):
     assert Ideas(tmp_path).list() == {"ideas": [], "statuses": ["seed", "exploring", "scoped", "project", "parked"],
-                                      "insights": "", "readme": None}
+                                      "insights": "", "readme": None, "backbone": "", "first_step": "", "groups": []}
+
+
+def test_groups_file(tmp_path):
+    d = tmp_path / "ideas"
+    d.mkdir()
+    (d / "groups.yaml").write_text("backbone: One line.\ngroups:\n  - {name: Bounds, note: n, main: true}\n  - {name: Later}\n  - bad\n")
+    (d / "2026-12-01_a.md").write_text("---\nid: I-A\ntitle: A\ngroup: Bounds\n---\n# A\n")
+    out = Ideas(tmp_path).list()
+    assert out["backbone"] == "One line." and out["ideas"][0]["group"] == "Bounds"
+    assert out["groups"] == [{"name": "Bounds", "note": "n", "main": True}, {"name": "Later", "note": "", "main": False}]
 
 
 def test_create_status_and_save(tmp_path):

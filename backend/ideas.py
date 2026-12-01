@@ -18,6 +18,7 @@ from ruamel.yaml import YAML
 TZ = ZoneInfo(os.environ.get("RP_TZ", "UTC"))
 DIR = "ideas"
 README = "README.md"
+GROUPS = "groups.yaml"  # backbone sentence + ordered groups ({name, note, main}); ideas name theirs in `group:`
 STATUSES = ("seed", "exploring", "scoped", "project", "parked")
 KINDS = ("research", "engineering")  # engineering = no research angle found yet
 INSIGHTS = re.compile(r"^## Commonalities & direction[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.S)
@@ -133,6 +134,7 @@ class Ideas:
                 "id": _str(fm.get("id")),
                 "title": _str(fm.get("title")) or p.stem,
                 "status": status if status in STATUSES else "seed",
+                "group": _str(fm.get("group")),
                 "kind": _str(fm.get("kind")) if _str(fm.get("kind")) in KINDS else "research",
                 "created": _str(fm.get("created")),
                 "updated": _str(fm.get("updated")),
@@ -150,7 +152,25 @@ class Ideas:
             if m:
                 insights = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S).strip()
         return {"ideas": ideas, "statuses": list(STATUSES), "insights": insights,
-                "readme": f"{DIR}/{README}" if readme.is_file() else None}
+                "readme": f"{DIR}/{README}" if readme.is_file() else None, **self._groups()}
+
+    def _groups(self) -> dict:
+        p = self.dir / GROUPS
+        out: dict = {"backbone": "", "first_step": "", "groups": []}
+        if not p.is_file():
+            return out
+        try:
+            data = YAML(typ="safe").load(p.read_text(encoding="utf-8")) or {}
+        except Exception:
+            return out
+        if not isinstance(data, dict):
+            return out
+        out["backbone"] = _str(data.get("backbone"))
+        out["first_step"] = _str(data.get("first_step"))
+        for g in data.get("groups") or []:
+            if isinstance(g, dict) and _str(g.get("name")):
+                out["groups"].append({"name": _str(g["name"]), "note": _str(g.get("note")), "main": bool(g.get("main"))})
+        return out
 
     def create(self, title: str, oneliner: str = "", slug: str = "") -> str:
         title = " ".join(title.split())
