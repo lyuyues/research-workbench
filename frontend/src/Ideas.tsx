@@ -66,7 +66,8 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
 
   const groups = data?.groups ?? [];
   const known = new Set(groups.map((g) => g.name));
-  const inGroup = (name: string) => (data?.ideas ?? []).filter((i) =>
+  const maps = (data?.ideas ?? []).filter((i) => i.kind === "map");
+  const inGroup = (name: string) => (data?.ideas ?? []).filter((i) => i.kind !== "map").filter((i) =>
     name === UNSORTED ? !i.group || !known.has(i.group) : i.group === name);
   const main = groups.filter((g) => g.main);
   const side = [...groups.filter((g) => !g.main), { name: UNSORTED, note: "no group yet", main: false }]
@@ -114,6 +115,15 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
           {data.readme && <button className="linkish small" onClick={() => setOpen(data.readme)}>open README</button>}
           {details && <div className="idea-notes"><Markdown text={data.insights} base="ideas/README.md" /></div>}
         </section>
+      )}
+
+      {maps.length > 0 && (
+        <div className="idea-maps">
+          <span className="idea-maps-label">Maps</span>
+          {maps.map((m) => (
+            <button key={m.path} className="idea-map" onClick={() => setOpen(m.path)} title={m.summary}>🗺 {m.title}</button>
+          ))}
+        </div>
       )}
 
       {data && (

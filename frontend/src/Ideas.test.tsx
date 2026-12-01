@@ -15,6 +15,8 @@ const DATA = {
       updated: "2026-12-01", tags: ["AR"], related: [], summary: "A lens for the agent.", open_next: 2, mtime: 0 },
     { path: "ideas/2026-11-01_cam.md", id: "I-CAM", title: "Camera layers", status: "parked", group: "Later", kind: "engineering",
       created: "2026-11-01", updated: "2026-11-01", tags: [], related: [], summary: "", open_next: 0, mtime: 0 },
+    { path: "ideas/2026-11-03_map.md", id: "M-1", title: "Field map", status: "exploring", kind: "map", created: "2026-11-03",
+      updated: "2026-11-03", tags: [], related: [], summary: "", open_next: 0, mtime: 0 },
     { path: "ideas/2026-11-02_x.md", id: "I-X", title: "Loose idea", status: "seed", created: "2026-11-02",
       updated: "2026-11-02", tags: [], related: [], summary: "", open_next: 0, mtime: 0 },
   ],
@@ -30,6 +32,8 @@ describe("Ideas", () => {
     expect(screen.getByText("Not on the backbone")).toBeTruthy();
     expect(screen.getByText("Unsorted")).toBeTruthy();
     expect(screen.getByText("Loose idea")).toBeTruthy();
+    expect(screen.getByText("🗺 Field map")).toBeTruthy();
+    expect(screen.queryByLabelText("status of Field map")).toBeNull();  // a map is not a card in a group
     fireEvent.click(screen.getByText("notes"));
     expect(screen.getByText("shared")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("status of Purpose lens"), { target: { value: "exploring" } });

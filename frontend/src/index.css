@@ -671,3 +671,7 @@ button.tag { cursor: pointer; }
 .idea-inbox textarea { width: 100%; font: inherit; font-size: 13px; padding: 8px 10px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); color: var(--text); resize: vertical; }
 .idea-inbox-bar { display: flex; gap: 10px; align-items: center; margin-top: 4px; flex-wrap: wrap; }
 .idea-inbox-bar details ul { margin: 4px 0; padding-left: 18px; }
+.idea-maps { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.idea-maps-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
+.idea-map { border: 1px solid var(--accent); color: var(--accent); background: var(--panel); border-radius: 8px; padding: 6px 12px; font-weight: 600; }
+.idea-map:hover { background: var(--user); }

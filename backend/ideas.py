@@ -21,7 +21,7 @@ README = "README.md"
 INBOX = "inbox.md"  # raw notes dropped from the panel; sorted into ideas by the agent (pipeline/prompts/ideas_sort.md)
 GROUPS = "groups.yaml"  # backbone sentence + ordered groups ({name, note, main}); ideas name theirs in `group:`
 STATUSES = ("seed", "exploring", "scoped", "project", "parked")
-KINDS = ("research", "engineering")  # engineering = no research angle found yet
+KINDS = ("research", "engineering", "map")  # engineering = no research angle found yet; map = a field landscape ideas sit on
 INSIGHTS = re.compile(r"^## Commonalities & direction[^\n]*\n(.*?)(?=^## |\Z)", re.M | re.S)
 FRONT = re.compile(r"\A---\n(.*?)\n---\n?", re.S)
 NAME = re.compile(r"^[0-9]{4}-[0-9]{2}-[0-9]{2}_[a-z0-9-]+\.md$")
