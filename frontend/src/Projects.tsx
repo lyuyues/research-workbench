@@ -2,6 +2,7 @@ import { useState } from "react";
 import { CheckItem, Inline, Markdown, Notice, Toolbar, ago, useJson } from "./common";
 import type { Check, PanelProps } from "./common";
 import { ProjectLinksInline } from "./Cards";
+import { Ideas } from "./Ideas";
 
 interface Milestone { title: string; line: number; items: Check[]; notes: string[]; open: number; done: number; status: string | null }
 interface Group { title: string; line: number; milestones: Milestone[] }
@@ -21,7 +22,26 @@ const REFRESH: [string, string] = ["Refresh project timelines (a few min)",
 
 const stale = (d?: string) => !!d && (Date.now() - new Date(d).getTime()) / 86_400_000 > 7;
 
-export function Projects({ onAsk, onPrompt }: PanelProps) {
+const TAB_KEY = "projects.tab";
+
+/** Projects panel: the task tracker and, as a second tab, the Ideas board (Research/ideas/). */
+export function Projects(props: PanelProps) {
+  const [tab, setTabState] = useState<"tasks" | "ideas">(() => (localStorage.getItem(TAB_KEY) === "ideas" ? "ideas" : "tasks"));
+  const setTab = (t: "tasks" | "ideas") => { setTabState(t); localStorage.setItem(TAB_KEY, t); };
+  return (
+    <>
+      <span className="seg projects-tabs" role="tablist" aria-label="Projects view">
+        {(["tasks", "ideas"] as const).map((t) => (
+          <button key={t} role="tab" aria-selected={tab === t} className={tab === t ? "on" : ""} onClick={() => setTab(t)}>
+            {t === "tasks" ? "Tasks" : "Ideas"}</button>
+        ))}
+      </span>
+      {tab === "ideas" ? <Ideas {...props} /> : <ProjectTasks {...props} />}
+    </>
+  );
+}
+
+function ProjectTasks({ onAsk, onPrompt }: PanelProps) {
   const tasks = useJson<Tasks>("/api/tasks");
   const pf = useJson<Portfolio>("/api/portfolio");
   const links = useJson<Record<string, Record<string, string>>>("/api/project-links").data;

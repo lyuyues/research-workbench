@@ -1,7 +1,6 @@
 PANELS: list[dict] = [
     {"id": "today", "ready": True, "title": "Today", "phase": 2},
     {"id": "projects", "ready": True, "title": "Projects", "phase": 2},
-    {"id": "ideas", "ready": True, "title": "Ideas", "phase": 2},
     {"id": "literature", "ready": True, "title": "LitRadar", "phase": 3},
     {"id": "trends", "ready": True, "title": "Trends", "phase": 3},
     {"id": "reading", "ready": True, "title": "Reading", "phase": 3},

@@ -655,3 +655,4 @@ button.chip.active { background: var(--user); color: var(--accent); border-color
 .idea-title { font-weight: 600; text-align: left; padding: 0; }
 .idea-actions { display: flex; gap: 6px; align-items: center; margin-top: 6px; }
 .idea-actions select { font: inherit; font-size: 12px; }
+.projects-tabs { display: inline-flex; margin-bottom: 10px; }
