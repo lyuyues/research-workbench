@@ -438,7 +438,7 @@ class Workspace:
                     g["papers"].append(paper)
                     continue
                 if g is None:
-                    if line.strip() and not line.startswith("# "):
+                    if line.strip() and not line.startswith("# ") and not re.fullmatch(r"\s*([-*_])\1{2,}\s*", line):
                         intro.append(line)
                     continue
                 if paper is None:

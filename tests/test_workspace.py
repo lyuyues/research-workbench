@@ -75,6 +75,7 @@ TASKS = """# Research Tasks
 DIGEST = """# Weekly Literature Digest — 2026-11-09
 
 Intro line.
+---
 
 ## Directly relevant
 
@@ -190,6 +191,7 @@ def test_tasks(root):
 def test_literature(root):
     lit = Workspace(root).literature()
     assert lit["digest"] == "2026-11-09-weekly.md"
+    assert lit["intro"] == "Intro line."  # a --- under it would make it a heading
     p = lit["groups"][0]["papers"][0]
     assert p["title"] == "Paper A" and p["read"]["checked"] is False
     assert p["doi"] == "https://doi.org/10.1/abc"
