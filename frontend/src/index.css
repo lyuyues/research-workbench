@@ -249,6 +249,8 @@ details.card { margin-bottom: 12px; }
 summary.bar-row { cursor: pointer; list-style: none; }
 summary.bar-row::-webkit-details-marker { display: none; }
 .bar-group[open] > summary .bar-label { font-weight: 600; }
+summary.bar-row .bar-label::before { content: "▸"; display: inline-block; width: 1em; color: var(--muted); transition: transform .15s; }
+.bar-group[open] > summary .bar-label::before { transform: rotate(90deg); }
 .bar-task { display: grid; grid-template-columns: 44px 1fr auto; gap: 8px; padding: 2px 0 2px 12px; }
 .bar-label { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .bar { height: 8px; background: var(--tool); border-radius: 4px; overflow: hidden; }
