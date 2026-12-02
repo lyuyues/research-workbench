@@ -552,6 +552,7 @@ details.fold > :not(summary) { padding: 0 0 var(--sp-3) 1.5em; }
 .filter-line > .subnav { margin: 0; }
 .topic-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-meta); }
 /* One column of full-width cards (a tab about one thing, e.g. one meeting) */
+.meeting-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .sortable .sort-item > .card { height: 100%; box-sizing: border-box; }
 .sortable .grip { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: 56px; height: 14px;

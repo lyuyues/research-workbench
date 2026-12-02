@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { CheckItem, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { CheckItem, FileBody, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
 import type { Check, PanelProps } from "./common";
 import { Replyable } from "./Cards";
@@ -270,6 +270,7 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
   const [notes, setNotesRaw] = useState<{ kind: Kind; which: Which } | null>(null);
   const toggle = (kind: Kind, which: Which) => setNotesRaw((n) => (n?.kind === kind && n.which === which ? null : { kind, which }));
   const isOpen = (kind: Kind, which: Which) => notes?.kind === kind && notes.which === which;
+  const [seen, setSeen] = useState<Set<string>>(new Set());   // history folds opened so far (their files load then)
   const [histEdit, setHistEdit] = useState<{ kind: Kind; date: string; which: Which } | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const d = m.data;
@@ -355,22 +356,26 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                 <section className="card">
                   <div className="card-head"><h2>History</h2></div>
                   {d.kinds[k].history.length === 0 && <p className="muted small">Nothing yet.</p>}
-                  <ul className="filelist">
-                    {d.kinds[k].history.map((s) => (
-                      <li key={s.date}>{s.date} <span className="muted small">· {STATUS[s.status]}{s.legacy ? " · older notes" : ""}</span>{" "}
-                        {s.recap && <span className={`status s-${s.recap === "draft" ? "stale" : "ok"}`}>recap {s.recap}</span>}{" "}
-                        {file("slides", s.files.slides)} {file("Slack", s.files.slack)} {file("notes", s.files.notes)} {file("Zoom", s.files.zoom)}{" "}
-                        {s.files.recap && <><button className="link-btn small" onClick={() => setRecap({ kind: k, date: s.date })}>open recap</button> · </>}
+                  {d.kinds[k].history.map((s) => (
+                    <details key={s.date} className="fold" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setSeen((x) => new Set(x).add(`${k}/${s.date}`)); }}>
+                      <summary>{s.date} <span className="muted small">{STATUS[s.status]}</span>
+                        {s.recap && <span className={`status s-${s.recap === "draft" ? "stale" : "ok"}`}>recap {s.recap}</span>}</summary>
+                      <div className="small meeting-acts">
+                        {s.files.recap && <button className="tag-chip" onClick={() => setRecap({ kind: k, date: s.date })}>Open recap</button>}
                         {(["notes", "slides", "slack"] as Which[]).filter((w) => w === "notes" || s.files[w]).map((w) => {
                           const on = histEdit?.kind === k && histEdit.date === s.date && histEdit.which === w;
-                          return <button key={w} className="link-btn small" onClick={() => setHistEdit(on ? null : { kind: k, date: s.date, which: w })}>
-                            {on ? "close" : w === "notes" && !s.files.notes ? "+ notes" : `edit ${w}`}</button>;
-                        }).reduce<ReactNode[]>((a, b) => (a.length ? [...a, " · ", b] : [b]), [])}
-                        {histEdit?.kind === k && histEdit.date === s.date &&
-                          <NotesEditor key={`${k}-${s.date}-${histEdit.which}`} kind={k} day={s.date} which={histEdit.which} path={s.files[histEdit.which]}
-                            onError={setMsg} onSaved={() => { setMsg(`Saved ${histEdit.which} for ${s.date}.`); m.reload(); }} />}</li>
-                    ))}
-                  </ul>
+                          return <button key={w} className={`tag-chip${on ? " active" : ""}`} onClick={() => setHistEdit(on ? null : { kind: k, date: s.date, which: w })}>
+                            {w === "notes" && !s.files.notes ? "+ Notes" : `Edit ${w}`}</button>;
+                        })}
+                        {s.files.zoom && <button className="tag-chip" onClick={() => setOpen(s.files.zoom!)}>Zoom summary</button>}
+                      </div>
+                      {histEdit?.kind === k && histEdit.date === s.date &&
+                        <NotesEditor key={`${k}-${s.date}-${histEdit.which}`} kind={k} day={s.date} which={histEdit.which} path={s.files[histEdit.which]}
+                          onError={setMsg} onSaved={() => { setMsg(`Saved ${histEdit.which} for ${s.date}.`); m.reload(); }} />}
+                      {seen.has(`${k}/${s.date}`) && (["recap", "notes", "slides", "slack"] as const).filter((w) => s.files[w]).map((w) => (
+                        <div key={w}><div className="mini-head">{w}</div><FileBody path={s.files[w]!} /></div>))}
+                    </details>
+                  ))}
                 </section>) });
             }
             return <div className="stack">{cards.map((c) => <div key={c.id}>{c.node}</div>)}</div>;
