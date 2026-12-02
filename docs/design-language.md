@@ -26,6 +26,11 @@ action per page stay buttons.
 | **Ask the agent** | Score this week's papers, Ask agent | Suggestion chips in the agent column; the selected / hovered object is the agent's context |
 | **Show / hide / refresh / save** | Close, Hide panel, ↻, Save | Edge arrows, ▸ fold marks, refresh on open + every few minutes ("updated …" stays), auto-save |
 
+## Links and folds
+- **Underlined text = opens a new tab** (external page, DOI, PDF). Nothing else is underlined.
+- In-page things open in place: a list of files / days / months is a fold (`details.fold`: ▸ turns ▾, content
+  loads when first opened); a title that opens its object is plain bold text that turns accent on hover.
+
 ## Content
 - **When a card**: only a separate object that repeats and is compared side by side (a child, a paper, an idea, a
   meeting). Everything else sits on the background.

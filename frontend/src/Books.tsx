@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AskContext, FileView, Notice, PageTabs, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson, when } from "./common";
 import { useSubRoute } from "./route";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
@@ -62,13 +62,20 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
   );
 }
 
+/** One reading-log file, loaded the first time its fold opens. */
+function LogBody({ path }: { path: string }) {
+  const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
+  return f.error ? <p className="error">{f.error}</p> : f.data ? <Markdown text={f.data.text} base={path} /> : <p className="muted small">…</p>;
+}
+
 const VIEWS = ["now", "earlier", "log"] as const;
 type View = (typeof VIEWS)[number];
 
 export function Books({ onPrompt }: PanelProps) {
   const s = useJson<Shelf>("/api/bookshelf");
   const log = useJson<{ name: string; path: string; mtime: number | null }[]>("/api/reading-log").data ?? [];
-  const [open, setOpen] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState<Set<string>>(new Set());
+  const load = (p: string) => setLoaded((x) => new Set(x).add(p));
   const [msg, setMsg] = useState<string | null>(null);
   // The tab is part of the address: #/books | #/books/earlier | #/books/log
   const [sub, setSub] = useSubRoute("books");
@@ -79,7 +86,7 @@ export function Books({ onPrompt }: PanelProps) {
   const earlier = opened.filter((b) => b.reading!.last_read < cutoff);
   return (
     <div className="books">
-      <PageTabs tabs={VIEWS} active={view} label="View" onPick={(v) => { setOpen(null); setSub(v === "now" ? [] : [v]); }}
+      <PageTabs tabs={VIEWS} active={view} label="View" onPick={(v) => { setSub(v === "now" ? [] : [v]); }}
         labels={{ now: `Reading now ${recent.length}`, earlier: `Earlier ${earlier.length}`, log: "Reading log" }} />
       <Toolbar reload={s.reload} actions={ACTIONS} onPrompt={onPrompt} updated={s.data?.updated ? ago(s.data.updated * 1000) : undefined} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
@@ -101,9 +108,11 @@ export function Books({ onPrompt }: PanelProps) {
             </div>);
         })}</div>
       )}
-      {view === "log" && (open ? <FileView path={open} onClose={() => setOpen(null)} /> : <ul className="filelist">{log.map((f) => (
-        <li key={f.path}><button className="linkish" onClick={() => setOpen(f.path)}>{f.name}</button>
-          <span className="muted small"> · {when(f.mtime)}</span></li>))}</ul>)}
+      {view === "log" && log.map((f) => (
+        <details key={f.path} className="fold" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && load(f.path)}>
+          <summary>{f.name.replace(/\.md$/, "").replace(/_/g, " ")} <span className="muted small">{when(f.mtime)}</span></summary>
+          {loaded.has(f.path) && <LogBody path={f.path} />}
+        </details>))}
     </div>
   );
 }
