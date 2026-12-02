@@ -246,6 +246,9 @@ details.card { margin-bottom: 12px; }
 .abstract { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .abstract:hover, .abstract:focus { display: block; color: var(--text); outline: none; }
 .paper-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }
+/* LitRadar cards: Read / summaries / Add to Reading show on hover (space kept, nothing jumps) */
+.card.paper .paper-actions { visibility: hidden; }
+.card.paper:hover .paper-actions, .card.paper:focus-within .paper-actions { visibility: visible; }
 .paper-actions .check { padding: 0; }
 .annot.replied { border-color: var(--accent); }
 .filelist { list-style: none; padding: 0; }
