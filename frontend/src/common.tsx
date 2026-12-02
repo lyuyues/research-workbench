@@ -296,7 +296,9 @@ export function FileView({ path, anchor, onClose, onSave }: { path: string; anch
   };
   return (
     <div ref={cardRef} className={`card fileview${full ? " fileview-full" : ""}`}>
-      <div className="card-head">
+      {/* double-click the header bar to close the file (no Close button) */}
+      <div className="card-head" onDoubleClick={(e) => { if (onClose && !full && !(e.target as HTMLElement).closest("button,a")) onClose(); }}
+        title={onClose && !full ? "Double-click to close" : undefined}>
         <b className="small">{path}</b>
         {data && <span className="muted small">· {when(data.mtime)} · {mdEdit
           ? (draft === null ? "double-click or ✎ Edit to change it" : "editing · preview on the right")
@@ -310,8 +312,7 @@ export function FileView({ path, anchor, onClose, onSave }: { path: string; anch
           <button className="linkish small" onClick={() => void stopEditing()}>Done</button>
         </>}
         {saveMsg && <span className="small">{saveMsg}</span>}
-        <button className="linkish small fv-full" onClick={toggleFull} title="Esc to exit">{full ? "✕ Exit full screen" : "⤢ Full screen"}</button>
-        {onClose && !full && <button className="ask" onClick={onClose}>Close</button>}
+        <FullscreenButton full={full} onClick={toggleFull} className="fv-full" />
       </div>
       {error && <p className="error">{error}</p>}
       {!data && !error && <p className="muted">Loading…</p>}
@@ -351,6 +352,17 @@ export const hm = (min: number) => {
 };
 
 /** Toolbar with Refresh and the panel's quick actions (CLAUDE.md shortcuts → agent input). */
+/** The full-screen toggle everywhere: a corner-brackets icon (outward = enter, inward = exit). */
+export function FullscreenButton({ full, onClick, className = "" }: { full: boolean; onClick: () => void; className?: string }) {
+  return (
+    <button className={`fs-btn ${className}`} onClick={onClick} onPointerDown={(e) => e.stopPropagation()} aria-pressed={full}
+      aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen (Esc)" : "Full screen"}>
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.6"
+        strokeLinecap="round" strokeLinejoin="round" d={full ? "M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" : "M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"} /></svg>
+    </button>
+  );
+}
+
 /** The one panel header row: primary action(s) first, then the panel's filters, then — always at the right end —
  *  agent shortcuts, when the data was last updated, and ↻ Refresh. Same place in every panel. */
 export function Toolbar({ reload, actions, onPrompt, primary, updated, children }: {

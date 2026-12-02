@@ -37,10 +37,8 @@
 .story-vp { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; border: 1px solid var(--line); border-radius: 10px;
   background-color: var(--bg); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 24px 24px; overscroll-behavior: contain; }
 .story-vp:active { cursor: grabbing; }
-/* full-screen toggle: corner-brackets icon, top-right of the canvas */
-.story-full { position: absolute; top: 8px; right: 8px; z-index: 4; width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
-  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); cursor: pointer; }
-.story-full:hover { color: var(--accent); border-color: var(--accent); }
+/* full-screen toggle (FullscreenButton) at the canvas's top-right corner */
+.story-full { position: absolute; top: 8px; right: 8px; z-index: 4; }
 .story-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
 .sc-section { position: absolute; border: 1.5px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 70%, transparent); }

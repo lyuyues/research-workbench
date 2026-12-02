@@ -111,6 +111,10 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .section > summary { cursor: pointer; }
 /* a header / label that explains itself on hover (no visible mark) */
 .hint { cursor: help; }
+/* FullscreenButton: one icon button for every full-screen toggle */
+.fs-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; flex: none; cursor: pointer;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
+.fs-btn:hover { color: var(--accent); border-color: var(--accent); }
 .report-frame { width: 100%; height: 80vh; border: 0; margin-top: 8px; }
 .files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; }
 .file a { color: var(--accent); text-decoration: none; word-break: break-all; }
@@ -537,7 +541,6 @@ code, .md code, .md-inline code, .check code { white-space: normal; overflow-wra
 .audio-dock audio { height: 34px; flex: 2 1 260px; min-width: 0; }
 .audio-dock .ab-controls { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .fileview .fv-full { margin-left: auto; }
-.fileview .fv-full + .ask { margin-left: 6px; }
 .annot-block { margin: 6px 0; padding: 2px 8px; border-radius: 8px; cursor: text; }
 .annot-block:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .annot-block.answered { border-left: 3px solid var(--ok, #2e9d5b); }

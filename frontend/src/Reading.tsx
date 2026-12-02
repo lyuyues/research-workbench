@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Markdown, Notice, Toolbar, ago, postJson, useJson, when } from "./common";
+import { FullscreenButton, Markdown, Notice, Toolbar, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -484,7 +484,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
         {p.url && <a className="small" href={p.url} target="_blank" rel="noreferrer">source</a>}
         <button onClick={() => setSide((x) => !x)} aria-pressed={side} title={side ? "Hide the highlights / notes panel" : "Show the highlights / notes panel"}>
           {side ? "Hide panel »" : "« Show panel"}</button>
-        {!full && <button onClick={enterFull} title="Read in full screen">⛶ Full screen</button>}
+        {!full && <FullscreenButton full={false} onClick={enterFull} />}
       </div>
       <div className="reader-body" ref={bodyRef} style={{ "--side-w": `${sideW}px` } as React.CSSProperties}>
         {toc && (

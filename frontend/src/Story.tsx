@@ -1,7 +1,7 @@
 import { useLayoutEffect, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import type { PanelProps } from "./common";
 import { imageToDataUrl } from "./AgentChat";
-import { toast } from "./common";
+import { FullscreenButton, toast } from "./common";
 import "./story.css";
 
 /** Story canvas: paper flow on top, D1–D4 (+G1–G7) columns, evidence cards the user drags into them.
@@ -568,11 +568,7 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
         style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * zoom}px ${24 * zoom}px` }}
         onPointerDownCapture={onDownCapture} onPointerDown={onBgDown}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
-          <button className="story-full" onPointerDown={(e) => e.stopPropagation()} onClick={toggleFull} aria-pressed={full}
-            aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen (Esc)" : "Full screen"}>
-            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.6"
-              strokeLinecap="round" strokeLinejoin="round" d={full ? "M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" : "M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"} /></svg>
-          </button>
+          <FullscreenButton full={full} onClick={toggleFull} className="story-full" />
           <div className="story-layer" style={{ width: bounds.w, height: bounds.h, transform: `translate(${view.x}px, ${view.y}px) scale(${zoom})` }}>
             {sections.map((s) => (
               <div key={s.id} data-id={s.id} className={`sc-section c-${s.color ?? "plain"} ${sel === s.id ? "sel" : ""}`}
