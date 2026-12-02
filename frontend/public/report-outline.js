@@ -21,10 +21,9 @@
       if (document.referrer.indexOf(location.origin + "/") === 0 && history.length > 1) { e.preventDefault(); history.back(); }
     });
     var bcss = document.createElement("style");
-    bcss.textContent = "#ro-back{position:fixed;top:10px;left:12px;z-index:61;font:13px/1 Inter,system-ui,sans-serif;color:#6b7280;" +
-      "text-decoration:none;padding:6px 8px;border-radius:6px}#ro-back:hover{color:#2f5bd3;background:#eef1f5}" +
-      "html.ro-open #ro-back{left:" + (W + 12) + "px}";
-    document.head.appendChild(bcss); document.body.appendChild(back);
+    bcss.textContent = "#ro-back{display:inline-block;margin:8px 0 0 8px;font:13px/1 Inter,system-ui,sans-serif;color:#6b7280;" +
+      "text-decoration:none;padding:6px 8px;border-radius:6px}#ro-back:hover{color:#2f5bd3;background:#eef1f5}";
+    document.head.appendChild(bcss); document.body.insertBefore(back, document.body.firstChild);   // its own line, covers nothing
   }
   if (heads().length < 3 || document.documentElement.scrollHeight < 2 * innerHeight) return;
 
