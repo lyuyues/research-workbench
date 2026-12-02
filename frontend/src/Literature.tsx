@@ -149,12 +149,13 @@ export function Literature({ onPrompt }: PanelProps) {
                     <div className="card-head"><h3 className="paper-title">{p.read && !p.read.checked && <span className="unread-dot" title="Unread" />}{p.title}</h3></div>
                     <div className="small muted">{p.fields.Authors}</div>
                     <div className="small">{p.fields.Venue}{p.doi && <> · <a href={p.doi} target="_blank" rel="noreferrer">DOI</a></>}</div>
-                    {summaryOf(p.fields) && <p className="small"><Inline text={summaryOf(p.fields)} /></p>}
+                    {summaryOf(p.fields) && <p className="small ai-text" title="Claude's summary"><Inline text={summaryOf(p.fields)} /></p>}
                     {p.abstract && <><div className="mini-head">Abstract</div><p className="small abstract" tabIndex={0}>{p.abstract}</p></>}
                     {p.body && <details className="small"><summary>Relevance to projects / notes</summary><Markdown text={p.body} base={d.path} /></details>}
                     <div className="paper-actions">
-                      {p.read && d.path && <CheckItem path={d.path} item={p.read} onDone={lit.reload} onError={setMsg}>Read</CheckItem>}
+                      {/* order = how far you went: AI summary → skimmed (Read) → worth a close read (Add to Reading) */}
                       {p.links.map((l) => <button key={l.path + l.label} className="linkish" onClick={() => setOpen({ path: l.path, anchor: l.anchor })}>{LINK_EN[l.label] ?? l.label}</button>)}
+                      {p.read && d.path && <CheckItem path={d.path} item={p.read} onDone={lit.reload} onError={setMsg}>Read</CheckItem>}
                       <button className="ask" onClick={async () => {
                         const err = await addToReading({ title: p.title, authors: p.fields.Authors ?? "", venue: p.fields.Venue ?? "",
                           url: p.doi ?? "", doi: p.doi ?? "", source: "radar" });

@@ -127,8 +127,8 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
                   {KIND_LABEL[x.kind]} · {x.source}{x.published ? ` · ${ago(x.published)}` : ""}
                   {(x.topics ?? []).map((t) => <span key={t} className="status"> {names.get(t) ?? t}</span>)}
                   {x.discussion && <> · <a href={x.discussion} target="_blank" rel="noreferrer">discussion</a></>}</div>
-                {x.zh ? <p className="small">{x.zh}</p> : <p className="small muted">{x.snippet}</p>}
-                {x.why && <p className="small why">↳ {x.why}</p>}
+                {x.zh ? <p className="small ai-text" title="Claude's summary">{x.zh}</p> : <p className="small muted">{x.snippet}</p>}
+                {x.why && <p className="small why ai-text">↳ {x.why}</p>}
                 {(x.kind === "academic" || /arxiv\.org|doi\.org|\.pdf($|\?)/.test(x.url)) && (
                   <button className="ask small on-hover" onClick={async () => {
                     const err = await addToReading({ title: x.title, url: x.url, authors: x.authors ?? [], source: "trends" });
