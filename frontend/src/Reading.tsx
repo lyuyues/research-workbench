@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AskContext, FullscreenButton, Markdown, Notice, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -24,7 +24,7 @@ interface Detail { paper: Paper; highlights: Highlight[]; zotero_highlights: ZHi
 interface ZItem { key: string; title: string; creators: string[]; year: string; venue: string; doi: string; url: string;
   collections: string[]; pdf_key: string | null; in_list: boolean }
 
-const TABS: [Status | "all", string][] = [["reading", "Reading"], ["to-read", "To read"], ["done", "Done"], ["all", "All"]];
+const TABS: [Status, string][] = [["reading", "Reading"], ["to-read", "To read"], ["done", "Done"]];
 type Kind = "papers" | "books";
 const BOOK_TAG = "book";
 const KINDS: [Kind, string][] = [["papers", "Papers"], ["books", "Books"]];
@@ -672,8 +672,8 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="reading">
-      <Toolbar reload={lib.reload} onPrompt={onPrompt}
-        primary={<button className="primary" onClick={() => setAdding((a) => !a)}>{adding ? "Close" : "Add / find a paper"}</button>} />
+      {d && <PageTabs tabs={KINDS.map(([k]) => k)} active={kind} onPick={pickKind} label="Kind"
+        labels={Object.fromEntries(KINDS.map(([k, l]) => [k, `${l} ${d.papers.filter((p) => isBook(p) === (k === "books") && p.status !== "dropped").length}`]))} />}
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {lib.error && <p className="error">{lib.error}</p>}
       {d && !d.zotero_configured && (
@@ -682,47 +682,35 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
       {d && d.bridge_updated && Date.now() - d.bridge_updated > 2 * 3_600_000 && (
         <p className="small error">The Mac bridge last reported {ago(d.bridge_updated)} — is the Mac asleep or Zotero closed?</p>
       )}
-      {d && adding && (
-        <div className="cards">
-          <AddForm onAdded={() => { lib.reload(); setTab("to-read"); }} onError={setMsg} />
-          <ZoteroSearch lib={d} onOpen={(id) => setOpen(id)} onError={setMsg} />
-        </div>
-      )}
       {d && (
         <>
-          <div className="subnav sub2">
-            <span className="subnav" role="tablist" aria-label="Kind">
-              {KINDS.map(([k, l]) => {
-                const n = d.papers.filter((p) => isBook(p) === (k === "books") && p.status !== "dropped").length;
-                return <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? "active" : ""} onClick={() => pickKind(k)}>{l} {n}</button>;
-              })}
-            </span>
-            <span className="muted" aria-hidden>|</span>
+          <div className="filter-row">
             <span className="subnav" role="tablist" aria-label="Status">
               {TABS.map(([k, l]) => {
-                const n = filtered.filter((p) => (k === "all" ? p.status !== "dropped" : p.status === k)).length;
-                return <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? "active" : ""} onClick={() => setTab(k)}>{l} {n}</button>;
+                const n = filtered.filter((p) => p.status === k).length;
+                return <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? "active" : ""}
+                  onClick={() => setTab(k === tab ? "all" : k)}>{l} {n}</button>;
               })}
             </span>
-          </div>
-          {(kindTags.length > 0 || ofKind.some((p) => p.rating)) && (
-            <div className="tag-filter small">
+            <span className="filter-quiet">
               {kindTags.map((t) => (
-                <button key={t} className={`tag${t === tagFilter ? " active" : ""}`} aria-pressed={t === tagFilter}
-                  onClick={() => setTagFilter((x) => (x === t ? null : t))}>{t}</button>
+                <button key={t} className={t === tagFilter ? "active" : ""} aria-pressed={t === tagFilter}
+                  onClick={() => setTagFilter((x) => (x === t ? null : t))}>#{t}</button>
               ))}
-              <select value={minStars} aria-label="Minimum rating" onChange={(e) => setMinStars(Number(e.target.value))}>
-                <option value={0}>Any rating</option>
-                {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n}>{"★".repeat(n)}{n < 5 ? " & up" : ""}</option>)}
-              </select>
-              {(tagFilter || minStars > 0) && <button className="linkish" onClick={() => { setTagFilter(null); setMinStars(0); }}>Clear filter</button>}
-            </div>
-          )}
+              {ofKind.some((p) => p.rating) && <span title="Minimum rating"><Stars value={minStars} onChange={setMinStars} /></span>}
+            </span>
+          </div>
           {d.papers.length > 0 && papers.length === 0 && <p className="muted small">Nothing here.</p>}
           {d.papers.length === 0 && <p className="muted">Nothing on the reading list yet. Use “Read” on a paper in Trends or Literature, add one by link, or open one from your Zotero library.</p>}
           <div className="cards">
             {papers.map((p) => <PaperCard key={p.id} p={p} allTags={allTags} onOpen={() => setOpen(p.id)} onChanged={lib.reload} onError={setMsg} />)}
           </div>
+          {adding ? (
+            <div className="cards">
+              <AddForm onAdded={() => { lib.reload(); setTab("to-read"); setAdding(false); }} onError={setMsg} />
+              <ZoteroSearch lib={d} onOpen={(id) => setOpen(id)} onError={setMsg} />
+            </div>
+          ) : <button className="ghost-row" onClick={() => setAdding(true)}>+ Add a paper (link, DOI, or from Zotero)</button>}
         </>
       )}
     </div>

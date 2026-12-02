@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("./PdfView", () => ({
@@ -120,14 +120,15 @@ describe("Reading tags and stars", () => {
     }));
     render(<Reading onAsk={() => {}} onPrompt={() => {}} />);
     await screen.findByRole("button", { name: "Creative Intent" });
-    fireEvent.click(screen.getAllByRole("radio", { name: "4 stars" })[0]);
+    const card = (await screen.findByRole("button", { name: "Creative Intent" })).closest("article") as HTMLElement;
+    fireEvent.click(within(card).getByRole("radio", { name: "4 stars" }));
     await waitFor(() => expect(posts).toContainEqual({ rating: 4 }));
     fireEvent.click(screen.getAllByText("+ tag")[0]);
     const input = screen.getByLabelText("New tag");
     fireEvent.change(input, { target: { value: "#video" } });
     fireEvent.keyDown(input, { key: "Enter" });
     await waitFor(() => expect(posts).toContainEqual({ tags: ["video"] }));
-    fireEvent.click(screen.getByRole("button", { name: "Alpha", pressed: false }));
+    fireEvent.click(screen.getByRole("button", { name: "#Alpha", pressed: false }));
     await waitFor(() => expect(screen.queryByRole("button", { name: "Creative Intent" })).toBeNull());
     expect(screen.getByRole("button", { name: "Other paper" })).toBeTruthy();
   });
@@ -144,8 +145,8 @@ describe("Reading papers vs books", () => {
     await screen.findByRole("button", { name: "Creative Intent" });
     expect(screen.getByRole("tab", { name: "Papers 2" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "A Book" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "book", pressed: false })).toBeNull();
-    fireEvent.click(screen.getByRole("button", { name: "DeepMind", pressed: false }));
+    expect(screen.queryByRole("button", { name: "#book", pressed: false })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "#DeepMind", pressed: false }));
     expect(await screen.findByRole("tab", { name: "To read 1" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Reading 0" })).toBeTruthy();
     fireEvent.click(screen.getByRole("tab", { name: "Books 1" }));
