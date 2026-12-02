@@ -448,6 +448,17 @@ export function AgentChips() {
     <button key={label} title={prompt} onClick={() => c.run?.(prompt)}>{label}</button>)}</div>;
 }
 
+/** Publish this page's agent shortcuts as chips in the agent column while the page is open. */
+export function useAgentChips(actions: [string, string][], onPrompt?: (t: string) => void) {
+  const run = useRef(onPrompt);
+  run.current = onPrompt;
+  const key = JSON.stringify(actions);
+  useEffect(() => {
+    publishChips({ chips: actions, run: (p) => run.current?.(p) });
+    return () => { publishChips({ chips: [] }); };
+  }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+}
+
 /** The one panel header row: primary action(s) first, then the panel's filters, then "updated …" at the right end.
  *  No refresh button: the data reloads when the page opens, when the window comes back into focus, and every
  *  3 minutes. Agent shortcuts (`actions`) go to the agent column as chips. Same place in every panel. */
@@ -463,11 +474,7 @@ export function Toolbar({ reload, actions, onPrompt, primary, updated, children 
     window.addEventListener("focus", tick);
     return () => { window.clearInterval(t); window.removeEventListener("focus", tick); };
   }, []);
-  const key = JSON.stringify(actions ?? []);
-  useEffect(() => {
-    publishChips({ chips: actions ?? [], run: (p) => live.current.onPrompt?.(p) });
-    return () => { publishChips({ chips: [] }); };
-  }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
+  useAgentChips(actions ?? [], onPrompt);
   return (
     <div className="toolbar">
       {primary}

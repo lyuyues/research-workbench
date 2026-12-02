@@ -1,9 +1,9 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AskContext, AudioMark, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
+import { AskContext, AudioMark, FullscreenButton, useAgentChips, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
-import { PdfView, clampZoom } from "./PdfView";
+import { PdfView } from "./PdfView";
 import type { Mark, OutlineItem, Selection } from "./PdfView";
 
 type Status = "to-read" | "reading" | "done" | "dropped";
@@ -298,6 +298,10 @@ export function Outline({ items, current, onGo }: { items: OutlineItem[]; curren
 
 function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: string; onBack: () => void; onError: (m: string) => void } & PanelProps) {
   const d = useJson<Detail>(`/api/reading/paper/${id}`);
+  const paper = d.data?.paper;
+  // Agent shortcuts for this paper live in the agent column (chips above its input)
+  useAgentChips(paper ? [["Write full reading notes", READ_PROMPTS.full(paper)], ["Save our discussion to notes", READ_PROMPTS.save(paper)]] : [],
+    (t) => onPrompt(t));
   // Full screen: the reader covers the whole app (and the browser goes full screen when it allows it).
   // Anything that talks to the agent leaves full screen first so the agent pane is visible.
   const [full, setFull] = useState(false);
@@ -468,19 +472,12 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
       <div className="toolbar reader-bar" onMouseLeave={() => { if (full) setBar(false); }}
         onFocus={() => { if (full) setBar(true); }}>
         {/* In full screen "Exit" sits at the far left, away from Chrome's own exit (×) that drops in at the top centre. */}
-        {full && <button className="reader-exit" onClick={() => void exitFull()} title="Exit full screen (Esc)">✕ Exit full screen</button>}
         {!full && <button className="back-link" onClick={() => { void exitFull().then(onBack); }}>‹ Reading</button>}
         <b className="reader-title" title={p.title}>{p.title}</b>
         <Stars value={p.rating ?? 0} onChange={async (n) => { const e = await postJson(`/api/reading/paper/${p.id}`, { rating: n }); if (e) onError(e); d.reload(); }} />
-        <button onClick={() => setZoom((z) => clampZoom(z - 0.15))} aria-label="Zoom out">−</button>
-        <span className="small muted">{Math.round(zoom * 100)}%</span>
-        <button onClick={() => setZoom((z) => clampZoom(z + 0.15))} aria-label="Zoom in">+</button>
         <AskContext label={`Paper: ${p.title.slice(0, 50)}`} text={() => card(p)} />
-        <button className="quick" onClick={() => onPrompt(READ_PROMPTS.full(p))}>Full notes (template)</button>
-        <button className="quick" onClick={() => onPrompt(READ_PROMPTS.save(p))}>Save discussion → notes</button>
         <PaperAudio id={id} hasPdf={p.pdf_state === "ok"} />
         {p.url && <a className="small" href={p.url} target="_blank" rel="noreferrer">source</a>}
-        {!full && <FullscreenButton full={false} onClick={enterFull} />}
       </div>
       <div className="reader-body" ref={bodyRef} style={{ "--side-w": `${sideW}px` } as React.CSSProperties}>
         {toc && (
@@ -500,6 +497,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
         {!toc && <button className="toc-tab" onClick={() => setToc(true)} title="Show contents" aria-label="Show contents">»</button>}
         <div className="pdf-wrap" onScroll={() => setSel(null)}
           onPointerDown={(e) => { if (full && bar && e.pointerType === "touch") setBar(false); }}>
+          <FullscreenButton full={full} onClick={() => { if (full) void exitFull(); else enterFull(); }} className="pdf-corner" />
           {ocr?.state === "running" && (
             <p className="ocr-note small" role="status">Scanned PDF — making the text selectable (OCR){ocr.total ? ` · ${ocr.done} / ${ocr.total} pages` : "…"}.
               You can read meanwhile; highlighting works once this finishes and the page reloads.</p>)}

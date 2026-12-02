@@ -119,6 +119,7 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .fs-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; flex: none; cursor: pointer;
   border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
 .fs-btn:hover { color: var(--accent); border-color: var(--accent); }
+.fs-btn.pdf-corner { position: absolute; top: 8px; right: 24px; z-index: 4; background: var(--panel); }
 /* Timeline: things with a date. Line + dots; date + title; hover / focus opens the summary and tags. */
 .timeline { list-style: none; margin: 0; padding: 0 0 0 var(--sp-4); position: relative; }
 .timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
@@ -378,7 +379,6 @@ table.sections .ask { padding: 2px 8px; }
 .reader.full .reader-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 52; padding: 8px 16px; border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 12px rgb(0 0 0 / .12); transform: translateY(-110%); transition: transform .2s ease; }
 .reader.full.bar-on .reader-bar { transform: none; }
-.reader-exit { font-weight: 600; }
 .back-link { all: unset; cursor: pointer; color: var(--muted); font-size: var(--fs-body); white-space: nowrap; }
 .back-link:hover { color: var(--accent); }
 .reader-peek { position: fixed; top: 0; left: 0; right: 0; height: 10px; z-index: 51; }
