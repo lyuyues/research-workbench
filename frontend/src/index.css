@@ -342,8 +342,10 @@ table.sections .ask { padding: 2px 8px; }
 .reading-title { all: unset; cursor: pointer; display: block; font-size: var(--fs-head); font-weight: 600; line-height: 1.35; color: var(--text); }
 .reading-title:hover { color: var(--accent); }
 /* Zotero's own mark (brand red, the one exception to the palette): coloured = in Zotero, grey = not */
+.book-progress { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
+.book-progress .bar { flex: 1; height: 4px; }
 .reading-head { display: flex; align-items: baseline; gap: var(--sp-2); }
-.zmark { all: unset; flex: none; cursor: pointer; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 16px; line-height: 1; color: var(--line); }
+.zmark { all: unset; flex: none; cursor: pointer; text-decoration: none; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 16px; line-height: 1; color: var(--line); }
 .zmark:hover { color: var(--muted); }
 .zmark.in { color: #cc2936; }
 .zmark:focus-visible { outline: 1px solid var(--accent); border-radius: 3px; }
@@ -689,8 +691,6 @@ button.tag { cursor: pointer; }
 .add-own input { flex: 1; border: 0; border-bottom: 1px dashed var(--line); background: transparent; color: var(--text); padding: 3px 2px; font: inherit; }
 .add-own input:focus { outline: none; border-bottom-color: var(--accent); }
 
-.book-open { display: flex; gap: 14px; margin: 4px 0 2px; }
-.book-open a { font-weight: 500; }
 
 .znotes { margin-top: 12px; padding: 8px 12px; border-left: 3px solid var(--border, #ddd); background: var(--panel-2, rgba(127,127,127,.06)); border-radius: 4px; }
 .znotes h4 { margin: 0 0 6px; }

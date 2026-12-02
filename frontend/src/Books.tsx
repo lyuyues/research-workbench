@@ -25,38 +25,39 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
   const pct = r.percent ?? null;
   const att = r.att ?? b.attachment?.key;
   const zot = att ? `zotero://open-pdf/library/items/${att}${r.page ? `?page=${r.page}` : ""}` : null;
+  const readHere = b.readable && b.attachment?.format === "pdf";
+  const read = async () => {
+    setOpening(true);
+    const res = await fetch(`/api/bookshelf/${b.key}/read`, { method: "POST" });
+    const j = await res.json().catch(() => null) as { id?: string; detail?: string } | null;
+    setOpening(false);
+    if (!j?.id) { onMsg(j?.detail ?? `Could not open (HTTP ${res.status})`); return; }
+    navigate("reading", [j.id]);
+  };
   return (
-    <article className="card book">
-      <div className="card-head">
-        <b className="book-title">{b.title}</b>
-        <AskContext label={`Book: ${b.title.slice(0, 50)}`} text={() => `${b.title}\n${b.authors.join("; ")}\nShelf: ${shelf(b)}\nLast opened ${new Date(r.last_read * 1000).toLocaleDateString()}, page ${r.page ?? "?"}${r.pages ? ` of ${r.pages}` : ""}`} />
+    <article className="card reading-card">
+      <div className="reading-head">
+        {zot ? <a className="zmark in" href={zot} aria-label="Open in Zotero" title="Open in Zotero at your page">Z</a>
+          : <span className="zmark" aria-hidden>Z</span>}
+        {readHere ? <button className="reading-title" disabled={opening} onClick={read}>{b.title}</button>
+          : <span className="reading-title">{b.title}</span>}
+        {b.audiobook && <span className="brief-mark" title="Audiobook ready">🎧</span>}
       </div>
-      <div className="muted small">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
-      <div className="book-progress">
-        {pct !== null && <div className="progress"><span style={{ width: `${Math.max(2, pct)}%` }} /></div>}
-        <span className="small">{r.page ? `p. ${r.page}${r.pages ? ` / ${r.pages}` : ""}` : "opened"}{pct !== null ? ` · ${pct}%` : ""}
-          <span className="muted"> · last opened {ago(r.last_read * 1000)}</span></span>
+      <div className="reading-cite">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
+      <div className="book-progress small muted">
+        {pct !== null && <span className="bar"><span style={{ width: `${Math.max(2, pct)}%` }} /></span>}
+        <span>{r.page ? `p. ${r.page}${r.pages ? ` / ${r.pages}` : ""}` : "opened"}{pct !== null ? ` · ${pct}%` : ""}</span>
       </div>
-      <div className="book-open small">
-        {b.readable && b.attachment?.format === "pdf" && <button className="linkish small" disabled={opening} onClick={async () => {
-          setOpening(true);
-          const r = await fetch(`/api/bookshelf/${b.key}/read`, { method: "POST" });
-          const j = await r.json().catch(() => null) as { id?: string; detail?: string } | null;
-          setOpening(false);
-          if (!j?.id) { onMsg(j?.detail ?? `Could not open (HTTP ${r.status})`); return; }
-          navigate("reading", [j.id]);
-        }}>{opening ? "Opening…" : "Read here"}</button>}
+      <div className="reading-meta">
         {b.readable && b.attachment?.format === "epub" && <a href={`/api/bookshelf/${b.key}/file`}>Download EPUB</a>}
-        {zot && <a href={zot} title="Opens the book in the Zotero app on this computer, at your page; progress and notes stay in Zotero">Open in Zotero</a>}
-      </div>
-      <div className="small">
-        {b.audiobook ? <span className="muted">🎧 audiobook ready (Audiobooks)</span>
-          : b.status ? <span className="muted">🎧 audiobook {b.status}</span>
-          : b.attachment && <button className="linkish small" disabled={asked} onClick={async () => {
+        {!b.audiobook && (b.status ? <span>🎧 audiobook {b.status}</span> : b.attachment && (
+          <button className="tag-chip" disabled={asked} onClick={async () => {
             setAsked(true);
             const err = await postJson(`/api/bookshelf/${b.key}/audiobook`, {});
             onMsg(err ?? `Audiobook requested for “${b.title}”. The Mac sends the file within ~10 min.`);
-          }}>Make audiobook</button>}
+          }}>Make audiobook</button>))}
+        <AskContext label={`Book: ${b.title.slice(0, 50)}`} text={() => `${b.title}\n${b.authors.join("; ")}\nShelf: ${shelf(b)}\nLast opened ${new Date(r.last_read * 1000).toLocaleDateString()}, page ${r.page ?? "?"}${r.pages ? ` of ${r.pages}` : ""}`} />
+        <span className="reading-added">{ago(r.last_read * 1000)}</span>
       </div>
     </article>
   );

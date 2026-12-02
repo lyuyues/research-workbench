@@ -151,13 +151,14 @@ describe("Books", () => {
     expect(screen.getByText(/p\. 5 \/ 210/)).toBeTruthy();
     expect(screen.queryByText("Never opened")).toBeNull();
     expect(screen.getByRole("tab", { name: "To read 1" })).toBeTruthy();
-    expect(screen.getAllByRole("button", { name: "Read here" })).toHaveLength(1);   // only books with a server copy
+    expect(screen.getByRole("button", { name: "Demand" })).toBeTruthy();   // title opens the reader: only books with a server copy
+    expect(screen.queryByRole("button", { name: "Signals" })).toBeNull();
     expect(screen.getAllByRole("link", { name: "Open in Zotero" })[0].getAttribute("href"))
       .toBe("zotero://open-pdf/library/items/ATT00002?page=5");
   });
 });
 
-describe("Books Read here", () => {
+describe("Books title opens the reader", () => {
   it("opens the book in the Reading reader", async () => {
     const { Books } = await import("./Books");
     const { fireEvent } = await import("@testing-library/react");
@@ -172,7 +173,7 @@ describe("Books Read here", () => {
     }));
     window.location.hash = "#/books";
     render(<Books onAsk={() => {}} onPrompt={() => {}} />);
-    fireEvent.click(await screen.findByRole("button", { name: "Read here" }));
+    fireEvent.click(await screen.findByRole("button", { name: "Jung" }));
     await vi.waitFor(() => expect(window.location.hash).toBe("#/reading/jung-1"));
     expect(calls).toContain("POST /api/bookshelf/R7PP6DBN/read");
   });
