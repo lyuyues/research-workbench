@@ -30,7 +30,7 @@ function CopyLink({ url, label = "Copy link" }: { url: string; label?: string })
 }
 
 export function Audiobooks() {
-  const [tab, setTab] = useState<"listen" | "books">("listen");
+  const [tab, setTab] = useState<"books" | "research" | "mine">("books");
   const { data, error, reload } = useJson<Overview>("/api/audiobooks");
   const prog = useJson<Progress>("/api/audiobooks/progress");
   const audio = useAudio();
@@ -50,14 +50,15 @@ export function Audiobooks() {
   };
   const listenTo = (slug: string) => {
     const b = data.books.find((x) => x.slug === slug);
-    setTab("listen");
+    if (b) setTab(b.feed === "research" ? "research" : "books");
     if (b) { setOpen((o) => ({ ...o, [slug]: true })); resume(b); }
   };
-  const groups = (["books", "research"] as const).map((f) => ({ feed: f, books: data.books.filter((b) => b.feed === f) }));
+  const count = (f: "books" | "research") => data.books.filter((b) => b.feed === f).length;
   return (
     <div className="audiobooks">
-      <PageTabs tabs={["listen", "books"] as const} active={tab} onPick={setTab} label="Audiobooks" labels={{ listen: "Listen", books: "My books" }} />
-      {tab === "books" ? <MyBooks onListen={listenTo} /> : <>
+      <PageTabs tabs={["books", "research", "mine"] as const} active={tab} onPick={setTab} label="Audiobooks"
+        labels={{ books: `Audiobooks ${count("books")}`, research: `Paper briefs ${count("research")}`, mine: "My books" }} />
+      {tab === "mine" ? <MyBooks onListen={listenTo} /> : <>
       <div className="toolbar">
         <span className="muted small">
           Podcast app → Library → ⋯ → Follow a Show by URL → paste. Episodes remember where you stopped.
@@ -67,18 +68,14 @@ export function Audiobooks() {
       <section className="card ab-all">
         <div className="card-head"><h2>All-in-one feeds</h2></div>
         <p className="muted small">New books appear here automatically. Each book is a season.</p>
-        {(["books", "research"] as const).map((f) => (
-          <div key={f} className="ab-row">
-            <span>{f === "books" ? "the user's Audiobooks" : "the user's Research Briefs"} <span className="muted small">· {FEED_LABEL[f]}</span></span>
-            {data.feeds[f] ? <CopyLink url={data.feeds[f]!} /> : <span className="muted small">no token</span>}
-          </div>
-        ))}
+        <div className="ab-row">
+          <span>{tab === "books" ? "the user's Audiobooks" : "the user's Research Briefs"} <span className="muted small">· {FEED_LABEL[tab]}</span></span>
+          {data.feeds[tab] ? <CopyLink url={data.feeds[tab]!} /> : <span className="muted small">no token</span>}
+        </div>
       </section>
-      {groups.map(({ feed, books }) => books.length > 0 && (
-        <section key={feed}>
-          <h3 className="ab-group">{FEED_LABEL[feed]} — one feed per book</h3>
+      <section>
           <ul className="ab-list">
-            {books.map((b) => (
+            {data.books.filter((b) => b.feed === tab).map((b) => (
               <li key={b.slug} className="card ab-book">
                 <div className="ab-head">
                   <div className="ab-main">
@@ -119,9 +116,8 @@ export function Audiobooks() {
               </li>
             ))}
           </ul>
-        </section>
-      ))}
-      {data.books.length === 0 && <p className="muted">No audiobooks yet — pick one under “My books”.</p>}
+      </section>
+      {count(tab) === 0 && <p className="muted">No audiobooks yet — pick one under “My books”.</p>}
       </>}
     </div>
   );

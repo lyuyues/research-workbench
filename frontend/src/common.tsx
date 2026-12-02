@@ -519,3 +519,13 @@ function FoldBody({ path }: { path: string }) {
   const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
   return f.error ? <p className="error">{f.error}</p> : f.data ? <Markdown text={f.data.text} base={path} /> : <p className="muted small">…</p>;
 }
+
+/** Headphones mark (accent): this paper / book has audio ready. */
+export function AudioMark({ title }: { title: string }) {
+  return (
+    <svg className="audio-mark" viewBox="0 0 24 24" width="16" height="16" role="img" aria-label={title}><title>{title}</title>
+      <path d="M4 14v-2a8 8 0 0 1 16 0v2" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      <rect x="3" y="13" width="5" height="8" rx="2" fill="currentColor" /><rect x="16" y="13" width="5" height="8" rx="2" fill="currentColor" />
+    </svg>
+  );
+}

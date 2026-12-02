@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AskContext, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
+import { AskContext, AudioMark, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -237,7 +237,7 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
       <div className="reading-head">
         <ZoteroMark p={p} onSet={(on) => set({ zotero: on })} />
         <button className="reading-title" title={p.title} onClick={onOpen}>{p.title}</button>
-        <span className={`brief-mark${p.brief ? " on" : ""}`} title={p.brief ? "Audio brief ready" : "No audio brief yet"}>🎧</span>
+        {p.brief && <AudioMark title="Audio brief ready" />}
       </div>
       <div className="reading-cite">{cite(p)}</div>
       <div className="reading-meta">

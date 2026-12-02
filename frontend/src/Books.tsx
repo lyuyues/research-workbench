@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AskContext, FileFolds, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { AskContext, AudioMark, FileFolds, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
@@ -41,7 +41,7 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
           : <span className="zmark" aria-hidden>Z</span>}
         {readHere ? <button className="reading-title" title={b.title} disabled={opening} onClick={read}>{b.title}</button>
           : <span className="reading-title" title={b.title}>{b.title}</span>}
-        <span className={`brief-mark${b.audiobook ? " on" : ""}`} title={b.audiobook ? "Audiobook ready" : "No audiobook yet"}>🎧</span>
+        {b.audiobook && <AudioMark title="Audiobook ready" />}
       </div>
       <div className="reading-cite">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
       {(r.page || pct !== null) && <div className="book-progress small muted">

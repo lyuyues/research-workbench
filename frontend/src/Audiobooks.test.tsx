@@ -45,23 +45,25 @@ describe("Audiobooks", () => {
     expect(container.querySelector("audio")!.getAttribute("src")).toBe("/api/audiobooks/file/b/001.mp3");
     fireEvent.pause(container.querySelector("audio")!);
     expect(posts[posts.length - 1]).toMatchObject({ slug: "b", file: "001.mp3" });
-    expect((screen.getAllByRole("button", { name: "Episodes" }).length)).toBe(1); // research book still closed
+    expect(screen.queryByRole("button", { name: "Episodes" })).toBeNull(); // paper briefs are on their own tab
     expect(screen.getByRole("button", { name: "Hide episodes" })).toBeTruthy();
   });
 
-  it("lists books per feed and copies a per-book link", async () => {
+  it("lists books and paper briefs on their own tabs and copies a per-book link", async () => {
     vi.stubGlobal("fetch", fetchMock());
     const writeText = vi.fn(async () => {});
     Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
     render(<Audiobooks />);
     expect(await screen.findByText("Market Signaling")).toBeTruthy();
     expect(screen.getByText(/Michael Spence · 16 episodes · 3.8 h/)).toBeTruthy();
-    expect(screen.getByText(/converting 1\/2/)).toBeTruthy();
+    expect(screen.queryByText(/converting 1\/2/)).toBeNull();
     const buttons = screen.getAllByRole("button", { name: "Copy link" });
-    expect(buttons.length).toBe(4); // 2 all-in-one + 2 books
-    fireEvent.click(buttons[2]);
+    expect(buttons.length).toBe(2); // the tab's all-in-one feed + its book
+    fireEvent.click(buttons[1]);
     await screen.findByText("Copied ✓");
     expect(writeText).toHaveBeenCalledWith("https://h/podcast/T/book/b.xml");
+    fireEvent.click(screen.getByRole("tab", { name: "Paper briefs 1" }));
+    expect(screen.getByText(/converting 1\/2/)).toBeTruthy();
   });
   it("falls back to a selectable URL when the clipboard is blocked", async () => {
     vi.stubGlobal("fetch", fetchMock());
