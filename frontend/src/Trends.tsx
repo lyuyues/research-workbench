@@ -133,7 +133,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
                   <button className="ask small on-hover" onClick={async () => {
                     const err = await addToReading({ title: x.title, url: x.url, authors: x.authors ?? [], source: "trends" });
                     if (err) setMsg(err);
-                  }}>Add to Reading</button>)}{" "}
+                  }}>Add to read</button>)}{" "}
                 {!onReply && <AskContext label={`Trend: ${x.title.slice(0, 60)}`} text={() => `${x.title}\n${x.url}\nSource: ${x.source} (${x.kind})\n${x.zh ?? ""}\n${x.snippet}`} />}
               </article>
               </Replyable>

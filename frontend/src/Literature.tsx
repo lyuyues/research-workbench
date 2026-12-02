@@ -153,14 +153,14 @@ export function Literature({ onPrompt }: PanelProps) {
                     {p.abstract && <><div className="mini-head">Abstract</div><p className="small abstract" tabIndex={0}>{p.abstract}</p></>}
                     {p.body && <details className="small"><summary>Relevance to projects / notes</summary><Markdown text={p.body} base={d.path} /></details>}
                     <div className="paper-actions">
-                      {/* order = how far you went: AI summary → skimmed (Read) → worth a close read (Add to Reading) */}
+                      {/* order = how far you went: AI summary → skimmed (Read) → worth a close read (Add to read) */}
                       {p.links.map((l) => <button key={l.path + l.label} className="linkish" onClick={() => setOpen({ path: l.path, anchor: l.anchor })}>{LINK_EN[l.label] ?? l.label}</button>)}
                       {p.read && d.path && <CheckItem path={d.path} item={p.read} onDone={lit.reload} onError={setMsg}>Read</CheckItem>}
                       <button className="ask" onClick={async () => {
                         const err = await addToReading({ title: p.title, authors: p.fields.Authors ?? "", venue: p.fields.Venue ?? "",
                           url: p.doi ?? "", doi: p.doi ?? "", source: "radar" });
                         if (err) setMsg(err);
-                      }}>Add to Reading</button>
+                      }}>Add to read</button>
                       <AskContext label={p.title} text={() => `${p.title}\n${p.fields.Authors ?? ""}\n${p.fields.Venue ?? ""}\n${p.doi ?? ""}\n${summaryOf(p.fields)}\n${p.body}`} />
                     </div>
                   </article>
