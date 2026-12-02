@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AskContext, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
+import { AskContext, FullscreenButton, Markdown, Notice, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -25,9 +25,7 @@ interface ZItem { key: string; title: string; creators: string[]; year: string; 
   collections: string[]; pdf_key: string | null; in_list: boolean }
 
 const TABS: [Status, string][] = [["reading", "Reading"], ["to-read", "To read"], ["done", "Done"]];
-type Kind = "papers" | "books";
 const BOOK_TAG = "book";
-const KINDS: [Kind, string][] = [["papers", "Papers"], ["books", "Books"]];
 const isBook = (p: { tags?: string[] }) => (p.tags ?? []).includes(BOOK_TAG);
 const STATUS_LABEL: Record<Status, string> = { "to-read": "To read", reading: "Reading", done: "Done", dropped: "Dropped" };
 const PDF_LABEL: Record<Paper["pdf_state"], string> = { ok: "PDF", failed: "No PDF", downloading: "Fetching PDF…",
@@ -646,13 +644,12 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
   const [adding, setAdding] = useState(false);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
   const [minStars, setMinStars] = useState(0);
-  const [kind, setKind] = useState<Kind>("papers");
   const d = lib.data;
   useEffect(() => {
     if (!d || open) return;
-    const mine = d.papers.filter((p) => isBook(p) === (kind === "books"));
+    const mine = d.papers.filter((p) => !isBook(p));
     if (tab === "reading" && !mine.some((p) => p.status === "reading") && mine.length) setTab("to-read");
-  }, [d, open, tab, kind]);
+  }, [d, open, tab]);
   // PDFs download in the background: poll while any is still on its way
   useEffect(() => {
     if (!d?.papers.some((p) => p.pdf_state === "downloading" || p.zotero.state === "queued" || p.pdf_state === "waiting-mac")) return;
@@ -661,19 +658,17 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
   }, [d, lib.reload]);
 
   if (open) return <Reader id={open} onBack={() => { setOpen(null); lib.reload(); }} onAsk={onAsk} onPrompt={onPrompt} onError={setMsg} />;
-  const ofKind = (d?.papers ?? []).filter((p) => isBook(p) === (kind === "books"));
+  // Books opened in the reader live on the Books page; this list is papers only
+  const mine = (d?.papers ?? []).filter((p) => !isBook(p));
   const allTags = [...new Set((d?.papers ?? []).flatMap((p) => p.tags ?? []))].sort((a, b) => a.localeCompare(b));
-  const kindTags = [...new Set(ofKind.flatMap((p) => p.tags ?? []))].filter((t) => t !== BOOK_TAG).sort((a, b) => a.localeCompare(b));
+  const kindTags = [...new Set(mine.flatMap((p) => p.tags ?? []))].filter((t) => t !== BOOK_TAG).sort((a, b) => a.localeCompare(b));
   // Tag and rating filters apply before the status split, so the status counts match what each tab shows.
-  const filtered = ofKind.filter((p) => !tagFilter || (p.tags ?? []).includes(tagFilter))
+  const filtered = mine.filter((p) => !tagFilter || (p.tags ?? []).includes(tagFilter))
     .filter((p) => !minStars || (p.rating ?? 0) >= minStars);
   const papers = filtered.filter((p) => (tab === "all" ? p.status !== "dropped" : p.status === tab));
-  const pickKind = (k: Kind) => { setKind(k); setTagFilter(null); };
 
   return (
     <div className="reading">
-      {d && <PageTabs tabs={KINDS.map(([k]) => k)} active={kind} onPick={pickKind} label="Kind"
-        labels={Object.fromEntries(KINDS.map(([k, l]) => [k, `${l} ${d.papers.filter((p) => isBook(p) === (k === "books") && p.status !== "dropped").length}`]))} />}
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {lib.error && <p className="error">{lib.error}</p>}
       {d && !d.zotero_configured && (
@@ -697,7 +692,7 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
                 <button key={t} className={t === tagFilter ? "active" : ""} aria-pressed={t === tagFilter}
                   onClick={() => setTagFilter((x) => (x === t ? null : t))}>#{t}</button>
               ))}
-              {ofKind.some((p) => p.rating) && <span title="Minimum rating"><Stars value={minStars} onChange={setMinStars} /></span>}
+              {mine.some((p) => p.rating) && <span title="Minimum rating"><Stars value={minStars} onChange={setMinStars} /></span>}
             </span>
           </div>
           {d.papers.length > 0 && papers.length === 0 && <p className="muted small">Nothing here.</p>}

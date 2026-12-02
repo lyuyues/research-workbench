@@ -135,7 +135,7 @@ describe("Reading tags and stars", () => {
 });
 
 describe("Reading papers vs books", () => {
-  it("keeps books on their own tab and counts statuses within the tag filter", async () => {
+  it("lists papers only (books live on the Books page) and counts statuses within the tag filter", async () => {
     window.location.hash = "#/reading";
     const book = { ...PAPER, id: "t-book", title: "A Book", tags: ["book"], status: "reading" as const };
     const todo = { ...PAPER, id: "t-todo", title: "Tagged todo", tags: ["DeepMind"], status: "to-read" as const };
@@ -143,15 +143,11 @@ describe("Reading papers vs books", () => {
       url === "/api/reading" ? json({ ...LIB, papers: [PAPER, book, todo] }) : json({}, 404)));
     render(<Reading onAsk={() => {}} onPrompt={() => {}} />);
     await screen.findByRole("button", { name: "Creative Intent" });
-    expect(screen.getByRole("tab", { name: "Papers 2" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "A Book" })).toBeNull();
     expect(screen.queryByRole("button", { name: "#book", pressed: false })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "#DeepMind", pressed: false }));
     expect(await screen.findByRole("tab", { name: "To read 1" })).toBeTruthy();
     expect(screen.getByRole("tab", { name: "Reading 0" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("tab", { name: "Books 1" }));
-    expect(await screen.findByRole("button", { name: "A Book" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Creative Intent" })).toBeNull();
   });
 });
 
