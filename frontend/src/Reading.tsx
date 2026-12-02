@@ -27,7 +27,6 @@ interface ZItem { key: string; title: string; creators: string[]; year: string; 
 const TABS: [Status, string][] = [["reading", "Reading"], ["to-read", "To read"], ["done", "Done"]];
 const BOOK_TAG = "book";
 const isBook = (p: { tags?: string[] }) => (p.tags ?? []).includes(BOOK_TAG);
-const STATUS_LABEL: Record<Status, string> = { "to-read": "To read", reading: "Reading", done: "Done", dropped: "Dropped" };
 const PDF_LABEL: Record<Paper["pdf_state"], string> = { ok: "PDF", failed: "No PDF", downloading: "Fetching PDF…",
   "waiting-mac": "PDF coming from Zotero (Mac)…" };
 const Z_LABEL: Record<Zot["state"], string> = { off: "Not in Zotero", queued: "Adding to Zotero…", pending: "In Zotero · syncing",
@@ -241,14 +240,14 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
       <button className="reading-title" onClick={onOpen}>{p.title}</button>
       <div className="reading-cite">{cite(p)}</div>
       <div className="reading-meta">
-        <select className={`status-pill st-${p.status}`} value={p.status} aria-label="Status" onChange={(e) => set({ status: e.target.value })}>
-          {Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
         <span className={p.rating ? "" : "on-hover"}><Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} /></span>
         <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
         {p.highlights > 0 && <span>{p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
         {p.pdf_state !== "ok" && <span className={p.pdf_state === "failed" ? "err" : ""} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>}
         <ZoteroToggle p={p} onSet={(on) => set({ zotero: on })} />
         {p.pdf_state === "failed" && link === null && <button className="linkish on-hover" onClick={() => setLink("")}>Give a PDF link</button>}
+        <button className="tag-chip on-hover" onClick={() => set({ status: p.status === "done" ? "reading" : "done" })}>
+          {p.status === "done" ? "Back to reading" : "Mark done"}</button>
         <span className="reading-added">{p.source} · {ago(p.added)}</span>
       </div>
       {link !== null && (
