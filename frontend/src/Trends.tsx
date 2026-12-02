@@ -130,10 +130,10 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
                 {x.zh ? <p className="small">{x.zh}</p> : <p className="small muted">{x.snippet}</p>}
                 {x.why && <p className="small why">↳ {x.why}</p>}
                 {(x.kind === "academic" || /arxiv\.org|doi\.org|\.pdf($|\?)/.test(x.url)) && (
-                  <button className="ask small" onClick={async () => {
+                  <button className="ask small on-hover" onClick={async () => {
                     const err = await addToReading({ title: x.title, url: x.url, authors: x.authors ?? [], source: "trends" });
                     if (err) setMsg(err);
-                  }}>Read</button>)}{" "}
+                  }}>Add to Reading</button>)}{" "}
                 {!onReply && <AskContext label={`Trend: ${x.title.slice(0, 60)}`} text={() => `${x.title}\n${x.url}\nSource: ${x.source} (${x.kind})\n${x.zh ?? ""}\n${x.snippet}`} />}
               </article>
               </Replyable>
