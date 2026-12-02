@@ -547,7 +547,7 @@ details.fold > :not(summary) { padding: 0 0 var(--sp-3) 1.5em; }
 
 /* Sortable cards (Today): grip bar at the top of each card; wide items span the row. */
 .sortable .sort-item { position: relative; min-width: 0; }
-.sortable .sort-item.wide { grid-column: 1 / -1; }
+.sortable .sort-item.wide, .cards > .wide { grid-column: 1 / -1; }
 .sortable .sort-item > .card { height: 100%; box-sizing: border-box; }
 .sortable .grip { position: absolute; top: 0; left: 50%; transform: translateX(-50%); z-index: 1; width: 56px; height: 14px;
   padding: 0; border: 0; background: transparent; cursor: grab; touch-action: none; }

@@ -169,29 +169,33 @@ describe("Meetings", () => {
     questions: [{ kind: "advisor", line: 6, raw: "- [ ] Drop the survey?", checked: false, text: "Drop the survey?" }],
     action_items: [{ date: "2026-08-01", items: [{ id: "V-MEET801-2", line: 3, raw: "- [ ] V-MEET801-2 Survey", checked: false, text: "Survey" }] }] };
 
-  it("shows both meetings, prefills prompts, adds a question, shows the Slack update", async () => {
+  it("one tab per meeting + action items; prefills prompts, adds a question, shows the Slack update", async () => {
+    window.location.hash = "#/meetings";
     const fetchMock = vi.fn(async (url: string) =>
       url === "/api/meetings" ? json(VIEW) : url.startsWith("/api/file") ? json({ text: "*Progress* hi the advisor" }) : json({ ok: true }));
     vi.stubGlobal("fetch", fetchMock);
     const onPrompt = vi.fn();
     render(<Meetings onAsk={() => {}} onPrompt={onPrompt} />);
-    expect(await screen.findByText("Group meeting")).toBeTruthy();
-    expect(screen.getByText("History · Group meeting")).toBeTruthy();
-    expect(await screen.findByText("*Progress* hi the advisor")).toBeTruthy();
-    fireEvent.click(screen.getAllByRole("button", { name: "Prepare slides" })[0]);
-    expect(onPrompt.mock.calls[0][0]).toMatch(/group meeting update for 2026-11-11.*exactly 2 slides.*Speaking notes/);
+    expect(await screen.findByRole("tab", { name: "Group meeting" })).toBeTruthy();
+    expect(await screen.findByText("*Progress* hi the advisor")).toBeTruthy();   // advisor tab first
     fireEvent.click(screen.getByRole("button", { name: "Cancelled → Slack update" }));
-    expect(onPrompt.mock.calls[1][0]).toMatch(/2026-11-13_slack\.md/);
+    expect(onPrompt.mock.calls[0][0]).toMatch(/2026-11-13_slack\.md/);
+    expect(screen.getByText("Drop the survey?")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("New question"), { target: { value: "Which venue?" } });
     fireEvent.click(screen.getByRole("button", { name: "Add" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/meetings/question")).toBe(true));
-    expect(screen.getByText("Drop the survey?")).toBeTruthy();
-    expect(screen.getByText("V-MEET801-2")).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Group meeting" }));
+    await waitFor(() => expect(screen.getByRole("tab", { name: "Group meeting", selected: true })).toBeTruthy());
+    fireEvent.click(screen.getByRole("button", { name: "Prepare slides" }));
+    expect(onPrompt.mock.lastCall![0]).toMatch(/group meeting update for 2026-11-11.*exactly 2 slides.*Speaking notes/);
+    fireEvent.click(screen.getByRole("tab", { name: "Action items 1" }));
+    expect(await screen.findByText("V-MEET801-2")).toBeTruthy();
   });
 
   it("replies to one action item with its line attached", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => url === "/api/meetings" ? json(VIEW) : json({ text: "" })));
     const onReply = vi.fn();
+    window.location.hash = "#/meetings/actions";
     render(<Meetings onAsk={() => {}} onPrompt={() => {}} onReply={onReply} />);
     await screen.findByText("V-MEET801-2");
     fireEvent.doubleClick(screen.getByText("Survey"));

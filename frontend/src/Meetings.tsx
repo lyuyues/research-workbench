@@ -1,10 +1,10 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { CheckItem, FileView, Inline, Markdown, Notice, Toolbar, ago, postJson, useJson } from "./common";
+import { CheckItem, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { useSubRoute } from "./route";
 import type { Check, PanelProps } from "./common";
-import { Replyable, SortableCards, resetCardOrder } from "./Cards";
+import { Replyable } from "./Cards";
 
-const LAYOUT_KEY = "cardOrder:meetings";
 
 type Kind = "advisor" | "group";
 interface Session { date: string; files: Partial<Record<"slides" | "slack" | "notes" | "zoom" | "recap", string>>; legacy: boolean; status: string;
@@ -261,8 +261,10 @@ function NotesEditor({ kind, day, path, which = "notes", onSaved, onError }: { k
 }
 
 export function Meetings({ onPrompt, onReply }: PanelProps) {
-  const [layout, setLayout] = useState(0);
   const m = useJson<MeetingsView>("/api/meetings");
+  // One tab per meeting + Action items; the tab is part of the address (#/meetings/<tab>)
+  const [sub, setSub] = useSubRoute("meetings");
+  const tab: Kind | "actions" = sub[0] === "group" || sub[0] === "actions" ? sub[0] : "advisor";
   const [open, setOpen] = useState<string | null>(null);
   const [recap, setRecap] = useState<{ kind: Kind; date: string } | null>(null);
   const [notes, setNotesRaw] = useState<{ kind: Kind; which: Which } | null>(null);
@@ -270,11 +272,10 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
   const isOpen = (kind: Kind, which: Which) => notes?.kind === kind && notes.which === which;
   const [histEdit, setHistEdit] = useState<{ kind: Kind; date: string; which: Which } | null>(null);
   const [q, setQ] = useState("");
-  const [qKind, setQKind] = useState<Kind>("advisor");
   const [msg, setMsg] = useState<string | null>(null);
   const d = m.data;
   const addQ = async () => {
-    const err = await postJson("/api/meetings/question", { kind: qKind, text: q });
+    const err = await postJson("/api/meetings/question", { kind: tab === "group" ? "group" : "advisor", text: q });
     if (err) setMsg(err); else setQ("");
     m.reload();
   };
@@ -282,9 +283,11 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
 
   return (
     <div className="meetings">
-      <Toolbar reload={m.reload} onPrompt={onPrompt}>
-        <button className="linkish small" title="Put the cards back in their default order" onClick={() => { resetCardOrder(LAYOUT_KEY); setLayout((n) => n + 1); }}>Reset layout</button>
-      </Toolbar>
+      {d && <PageTabs tabs={["advisor", "group", "actions"] as const} active={tab} label="Meeting"
+        onPick={(t) => setSub(t === "advisor" ? [] : [t])}
+        labels={{ advisor: d.kinds.advisor.title, group: d.kinds.group.title,
+          actions: `Action items ${d.action_items.reduce((n, g) => n + g.items.filter((i) => !i.checked).length, 0)}` }} />}
+      <Toolbar reload={m.reload} onPrompt={onPrompt} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {m.error && <p className="error">{m.error}</p>}
       {open && <FileView path={open} onClose={() => { setOpen(null); m.reload(); }} onSave={(() => {
@@ -306,12 +309,12 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
         <>
           {(() => {
             const cards: { id: string; wide?: boolean; label: string; node: ReactNode }[] = [];
-            for (const k of ["group", "advisor"] as Kind[]) {
+            for (const k of (tab === "actions" ? [] : [tab]) as Kind[]) {
               const v = d.kinds[k];
               const c = v.current;
               cards.push({ id: `meet-${k}`, label: v.title, node: (
                 <section className="card meeting">
-                  <div className="card-head"><h2>{v.title}</h2><span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span></div>
+                  <div className="card-head"><h2>Next meeting</h2><span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span></div>
                   <p className="small"><b>{fmt(v.next)}</b> <span className="muted">· {until(v.next, d.now)}{k === "advisor" ? " · 1 hour, may be cancelled" : " · 2 slides + speaking notes"}</span></p>
                   <div className="small files-row">{file("Slides", c.files.slides)}{file("Notes", c.files.notes)}
                     {v.last && <span className="muted"> · last: {v.last}</span>}</div>
@@ -346,29 +349,25 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                 context={`Meeting question for the ${x.kind === "advisor" ? "advisor (the advisor)" : "group"} meeting, from ${d.questions_path} line ${x.line}:\n${x.raw}`}>
                 <CheckItem path={d.questions_path} item={x} onDone={m.reload} onError={setMsg} deferTextClick={!!onReply} />
               </Replyable>);
-            cards.push({ id: "questions", wide: true, label: "Questions to bring up", node: (
+            if (tab !== "actions") cards.push({ id: "questions", wide: true, label: "Questions to bring up", node: (
               <section className="card">
                 <div className="card-head"><h2>Questions to bring up</h2></div>
                 <div className="reply">
-                  <select value={qKind} onChange={(e) => setQKind(e.target.value as Kind)} aria-label="Meeting">
-                    <option value="advisor">Advisor</option><option value="group">Group</option></select>
                   <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="A question or decision you need…" aria-label="New question"
                     onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) void addQ(); }} style={{ flex: 1 }} />
                   <button onClick={addQ} disabled={!q.trim()}>Add</button>
                 </div>
-                {(["advisor", "group"] as Kind[]).map((k) => {
-                  const qs = d.questions.filter((x) => x.kind === k);
+                {(() => {
+                  const qs = d.questions.filter((x) => x.kind === tab);
                   const openQs = qs.filter((x) => !x.checked);
                   return (
-                    <div key={k}>
-                      <h3>{k === "advisor" ? "For the advisor" : "For the group"} <span className="muted small">{openQs.length} open</span></h3>
-                      {openQs.length === 0 && <p className="muted small">None.</p>}
+                    <div>
                       {openQs.map(qItem)}
                       {qs.length > openQs.length && <details className="small"><summary>{qs.length - openQs.length} discussed</summary>
                         {qs.filter((x) => x.checked).map(qItem)}</details>}
                     </div>
                   );
-                })}
+                })()}
               </section>) });
             const isDone = (g: ActionGroup) => g.items.length > 0 && g.items.every((i) => i.checked);
             const renderItems = (g: ActionGroup) => g.items.map((i) => (
@@ -378,14 +377,14 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                     {i.id && <span className="muted small">{i.id} </span>}<Inline text={i.text} base={i.path ?? "research_tasks.md"} />
                   </CheckItem>
                 </Replyable>));
-            cards.push({ id: "actions", label: "Action items", node: (
+            if (tab === "actions") cards.push({ id: "actions", label: "Action items", node: (
               <ActionItems groups={d.action_items.filter((g) => !isDone(g))} render={renderItems} />) });
-            if (d.action_items.some(isDone)) cards.push({ id: "actions-history", label: "Action items history", node: (
+            if (tab === "actions" && d.action_items.some(isDone)) cards.push({ id: "actions-history", label: "Action items history", node: (
               <ActionItems groups={d.action_items.filter(isDone)} render={renderItems} title="Action items · history" history />) });
-            for (const k of ["advisor", "group"] as Kind[]) {
+            for (const k of (tab === "actions" ? [] : [tab]) as Kind[]) {
               cards.push({ id: `history-${k}`, label: `History ${d.kinds[k].title}`, node: (
                 <section className="card">
-                  <div className="card-head"><h2>History · {d.kinds[k].title}</h2></div>
+                  <div className="card-head"><h2>History</h2></div>
                   {d.kinds[k].history.length === 0 && <p className="muted small">Nothing yet.</p>}
                   <ul className="filelist">
                     {d.kinds[k].history.map((s) => (
@@ -405,7 +404,7 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                   </ul>
                 </section>) });
             }
-            return <SortableCards key={layout} storageKey={LAYOUT_KEY} items={cards} />;
+            return <div className="cards">{cards.map((c) => <div key={c.id} className={c.wide ? "wide" : ""}>{c.node}</div>)}</div>;
           })()}
         </>
       )}
