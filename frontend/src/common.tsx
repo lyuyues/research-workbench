@@ -504,3 +504,18 @@ export function Notice({ msg, onClear }: { msg: string | null; onClear: () => vo
   if (!msg) return null;
   return <p className="error small" role="alert">{msg} <button className="linkish" onClick={onClear}>dismiss</button></p>;
 }
+
+/** A list of markdown files as ▸ folds; each file loads the first time its fold opens. */
+export function FileFolds({ files }: { files: { name: string; path: string; mtime: number | null }[] }) {
+  const [loaded, setLoaded] = useState<Set<string>>(new Set());
+  return <>{files.map((f) => (
+    <details key={f.path} className="fold" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setLoaded((x) => new Set(x).add(f.path)); }}>
+      <summary>{f.name.replace(/\.md$/, "").replace(/[_-]+/g, " ")} <span className="muted small">{when(f.mtime)}</span></summary>
+      {loaded.has(f.path) && <FoldBody path={f.path} />}
+    </details>))}</>;
+}
+
+function FoldBody({ path }: { path: string }) {
+  const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
+  return f.error ? <p className="error">{f.error}</p> : f.data ? <Markdown text={f.data.text} base={path} /> : <p className="muted small">…</p>;
+}

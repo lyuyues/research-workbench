@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { AskContext, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, FileFolds, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
@@ -62,20 +62,12 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
   );
 }
 
-/** One reading-log file, loaded the first time its fold opens. */
-function LogBody({ path }: { path: string }) {
-  const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
-  return f.error ? <p className="error">{f.error}</p> : f.data ? <Markdown text={f.data.text} base={path} /> : <p className="muted small">…</p>;
-}
-
 const VIEWS = ["now", "earlier", "log"] as const;
 type View = (typeof VIEWS)[number];
 
 export function Books({ onPrompt }: PanelProps) {
   const s = useJson<Shelf>("/api/bookshelf");
   const log = useJson<{ name: string; path: string; mtime: number | null }[]>("/api/reading-log").data ?? [];
-  const [loaded, setLoaded] = useState<Set<string>>(new Set());
-  const load = (p: string) => setLoaded((x) => new Set(x).add(p));
   const [msg, setMsg] = useState<string | null>(null);
   // The tab is part of the address: #/books | #/books/earlier | #/books/log
   const [sub, setSub] = useSubRoute("books");
@@ -108,11 +100,7 @@ export function Books({ onPrompt }: PanelProps) {
             </div>);
         })}</div>
       )}
-      {view === "log" && log.map((f) => (
-        <details key={f.path} className="fold" onToggle={(e) => (e.currentTarget as HTMLDetailsElement).open && load(f.path)}>
-          <summary>{f.name.replace(/\.md$/, "").replace(/_/g, " ")} <span className="muted small">{when(f.mtime)}</span></summary>
-          {loaded.has(f.path) && <LogBody path={f.path} />}
-        </details>))}
+      {view === "log" && <FileFolds files={log} />}
     </div>
   );
 }

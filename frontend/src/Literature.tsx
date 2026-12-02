@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { AskContext, CheckItem, FileView, Inline, PageTabs, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
+import { AskContext, CheckItem, FileFolds, FileView, Inline, PageTabs, Markdown, Notice, Toolbar, postJson, useJson } from "./common";
 import type { Check, PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { useSubRoute } from "./route";
@@ -122,15 +122,6 @@ export function Literature({ onPrompt }: PanelProps) {
   const papers = d?.groups.flatMap((g) => g.papers) ?? [];
   const unread = papers.filter((p) => p.read && !p.read.checked).length;
 
-  const files = (list: FileRef[]) => (
-    <ul className="filelist">
-      {list.map((f) => (
-        <li key={f.path}><button className="linkish" onClick={() => setOpen({ path: f.path })}>{f.name}</button>
-          <span className="muted small"> · {when(f.mtime)}</span></li>
-      ))}
-    </ul>
-  );
-
   return (
     <div className="literature">
       <PageTabs tabs={VIEWS} active={view} onPick={(v) => { setView(v); setOpen(null); }} label="View" />
@@ -179,7 +170,7 @@ export function Literature({ onPrompt }: PanelProps) {
           {d.groups.length === 0 && <p className="muted">No digest yet — the radar runs Mondays 7:00.</p>}
         </>
       )}
-      {d && view === "Reading notes" && !open && files(d.notes)}
+      {d && view === "Reading notes" && !open && <FileFolds files={d.notes} />}
       {view === "Settings" && !open && <RadarSettings onMsg={setMsg} />}
     </div>
   );
