@@ -32,6 +32,14 @@ the primary action.
 5. **Status-driven ordering is NOT a generic rule.** Whether "needs attention" items (pending annotations, failed jobs,
    near deadlines) jump to the top is decided per panel, case by case, during that panel's migration.
 
+## Rules added while migrating (owner feedback, 12-02)
+- No Edit/Save/Cancel: edit in place, auto-save, small status pill. Tables behave like a spreadsheet.
+- No explanatory text on pages; legends only as hover titles.
+- Cards only for separate, repeated objects; related content on the background with hairlines.
+- Cool grey / grey-blue palette, no yellow or warm greys.
+- Controls sit where they act (canvas corner, border arrows, "updated" next to ↻).
+- Inner pages longer than two screens with several headings: left-edge outline drawer. First-level panels: fold instead.
+
 ## Migration
 1. Build `PanelShell`, `Section`, layout modes, nav groups (with tests).
 2. Migrate Reading first as the reference panel; review with the owner before continuing.
