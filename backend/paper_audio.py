@@ -90,6 +90,15 @@ def episode(root: Path, pid: str) -> dict | None:
     return c if c and (book_dir(root) / c["file"]).is_file() else None
 
 
+def briefed(root: Path) -> set[str]:
+    """Paper ids that have a recorded brief (one read of book.json, for the reading list)."""
+    try:
+        chapters = json.loads((book_dir(root) / "book.json").read_text()).get("chapters", [])
+    except (OSError, ValueError):
+        return set()
+    return {c["pid"] for c in chapters if c.get("pid") and "bytes" in c and (book_dir(root) / c["file"]).is_file()}
+
+
 def status(root: Path, pid: str) -> dict:
     """{"state": "none" | "writing" | "speaking" | "done" | "error", "error"?, "episode"?}"""
     f = _job_file(root, pid)

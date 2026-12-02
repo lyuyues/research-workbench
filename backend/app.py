@@ -643,6 +643,9 @@ def create_app(settings: Settings) -> FastAPI:
     @app.get("/api/reading")
     async def get_reading() -> dict:
         out = await view(reading.view)
+        briefs = await asyncio.to_thread(paper_audio.briefed, settings.audiobook_root) if settings.audiobook_root else set()
+        for x in out["papers"]:
+            x["brief"] = x["id"] in briefs
         out["zotero_configured"] = load_config(settings.zotero_file) is not None
         out["colors"] = COLORS
         return out

@@ -345,6 +345,7 @@ table.sections .ask { padding: 2px 8px; }
 .zmark { display: inline-block; width: 1em; margin-right: var(--sp-2); font-family: Georgia, "Times New Roman", serif; font-weight: 700;
   font-size: 1.05em; color: var(--line); }
 .zmark.in { color: #cc2936; }
+.brief-mark { margin-left: var(--sp-2); font-size: .9em; }
 .reading-cite { font-size: var(--fs-meta); color: var(--muted); margin-top: var(--sp-1); }
 .reading-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-2); font-size: var(--fs-meta); color: var(--muted); }
 .reading-meta .err { color: var(--err); }
@@ -356,8 +357,9 @@ table.sections .ask { padding: 2px 8px; }
 button.status-pill:hover { box-shadow: inset 0 0 0 1px var(--accent); }
 .zotero-confirm { display: inline-flex; gap: var(--sp-2); align-items: center; color: var(--text); }
 .linkish.err { color: var(--err); }
-.reading-card .on-hover, .reading-card .tags > .linkish { visibility: hidden; }
-.reading-card:hover .on-hover, .reading-card:hover .tags > .linkish, .reading-card:focus-within .on-hover { visibility: visible; }
+/* Resting card = title, authors, year, venue; everything else shows on hover (space kept, so nothing jumps) */
+.reading-card .reading-meta { visibility: hidden; }
+.reading-card:hover .reading-meta, .reading-card:focus-within .reading-meta { visibility: visible; }
 @media (max-width: 900px) {
   /* minmax(0, …): a plain 1fr column grows with the zoomed PDF, PdfView then measures the wider box and
      renders wider still — a loop that blew pages up to millions of px (blank on iOS) */

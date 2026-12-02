@@ -12,7 +12,7 @@ interface Zot { state: "off" | "queued" | "pending" | "synced" | "error"; key: s
 export interface Paper { id: string; title: string; authors: string[]; year: string; venue: string; doi: string; arxiv: string;
   url: string; pdf_url: string; source: string; added: number; status: Status; zotero_want: boolean; notes: string; pdf: string;
   pdf_state: "ok" | "failed" | "downloading" | "waiting-mac"; pdf_error: string | null; highlights: number;
-  notes_exists: boolean; zotero: Zot; tags?: string[]; rating?: number }
+  notes_exists: boolean; zotero: Zot; tags?: string[]; rating?: number; brief?: boolean }
 interface Library { papers: Paper[]; zotero_configured: boolean; bridge_updated: number | null; index_updated: number | null;
   collection: string | null; colors: Record<string, string> }
 interface Highlight { id: string; page: number; rects: number[][]; top: number; text: string; comment: string; color: string;
@@ -244,15 +244,16 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
   };
   return (
     <article className={`card paper reading-card s-${p.status}`}>
-      <button className="reading-title" onClick={onOpen}><ZoteroMark p={p} />{p.title}</button>
+      <button className="reading-title" onClick={onOpen}><ZoteroMark p={p} />{p.title}
+        {p.brief && <span className="brief-mark" title="Audio brief ready" aria-hidden>🎧</span>}</button>
       <div className="reading-cite">{cite(p)}</div>
       <div className="reading-meta">
-        <span className={p.rating ? "" : "on-hover"}><Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} /></span>
+        <Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} />
         <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
         {p.highlights > 0 && <span>{p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
         {p.pdf_state !== "ok" && <span className={p.pdf_state === "failed" ? "err" : ""} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>}
-        {p.pdf_state === "failed" && link === null && <button className="linkish on-hover" onClick={() => setLink("")}>Give a PDF link</button>}
-        <button className="tag-chip on-hover" onClick={() => set({ status: p.status === "done" ? "reading" : "done" })}>
+        {p.pdf_state === "failed" && link === null && <button className="linkish" onClick={() => setLink("")}>Give a PDF link</button>}
+        <button className="tag-chip" onClick={() => set({ status: p.status === "done" ? "reading" : "done" })}>
           {p.status === "done" ? "Back to reading" : "Mark done"}</button>
         <span className="reading-added">{p.source} · {ago(p.added)}</span>
       </div>
