@@ -262,9 +262,9 @@ class Meetings:
         lines.insert(last + 1, f"- [ ] {text} _(added {stamp})_")
         _atomic(p, "\n".join(lines))
 
-    def save_notes(self, kind: str, day: str, text: str, expect: str, which: str = "notes") -> str:
+    def save_notes(self, kind: str, day: str, text: str, expect: str, which: str = "notes", review: bool = True) -> str:
         """Save a meeting's notes / slides / Slack message / recap (markdown), refusing if it changed since it was
-        opened. Saving a recap drops its "draft" marker: the user has reviewed it."""
+        opened. Saving a recap with review=True drops its "draft" marker (the user has reviewed it); autosave keeps it."""
         if which not in ("notes", "slides", "slack", "recap"):
             raise ValueError("which must be notes, slides, slack or recap")
         if kind not in KINDS:
@@ -281,7 +281,7 @@ class Meetings:
             raise MeetingConflict(f"the {which} changed since you opened them — reload and try again")
         if not text.strip():
             raise ValueError(f"{which} are empty")
-        if which == "recap":
+        if which == "recap" and review:
             text = DRAFT.sub("", text.lstrip(), count=1)
         if which == "notes" and not text.lstrip().startswith("#"):
             text = f"# {KINDS[kind]['title']} — {day}\n\n{text}"

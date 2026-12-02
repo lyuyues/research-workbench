@@ -135,6 +135,7 @@ class MeetingNotes(BaseModel):
     text: str = Field(min_length=1, max_length=200_000)
     expect: str = Field(default="", max_length=400_000)
     which: Literal["notes", "slides", "slack", "recap"] = "notes"
+    review: bool = True   # recap only: False = autosave while editing (stays a draft, no tasks yet)
 
 
 class TodayTask(BaseModel):
@@ -554,12 +555,12 @@ def create_app(settings: Settings) -> FastAPI:
     @app.post("/api/meetings/notes")
     async def save_notes(req: MeetingNotes) -> dict:
         try:
-            rel = await edit(meetings.save_notes, req.kind, req.date, req.text, req.expect, req.which)
+            rel = await edit(meetings.save_notes, req.kind, req.date, req.text, req.expect, req.which, req.review)
         except MeetingConflict as exc:
             raise HTTPException(409, str(exc))
         oplog.append("user", f"meeting {req.which} saved", rel)
         added = 0
-        if req.which == "recap":  # reviewed recap → its todos become MEET tasks in research_tasks.md
+        if req.which == "recap" and req.review:  # reviewed recap → its todos become MEET tasks in research_tasks.md
             added = await edit(meetings.todos_to_tasks, req.kind, req.date)
             if added:
                 oplog.append("user", "meeting todos → tasks", f"{req.kind} {req.date}: {added} added to research_tasks.md")

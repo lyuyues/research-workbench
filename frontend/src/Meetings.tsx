@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { CheckItem, FileBody, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { CheckItem, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
 import type { Check, PanelProps } from "./common";
 import { Replyable } from "./Cards";
@@ -239,8 +239,15 @@ function EditDoc({ kind, day, which, path, onError }: { kind: Kind; day: string;
   }, [path]);
   const save = async (t: string, expect: string) => {
     setState("saving");
-    const err = await postJson("/api/meetings/notes", { kind, date: day, text: t, expect, which });
-    if (err) { onError(err); setState(""); } else { setBase(t); setState("saved"); }
+    // a recap stays a draft while you edit; "Mark reviewed" is what turns its todos into tasks
+    const err = await postJson("/api/meetings/notes", { kind, date: day, text: t, expect, which, review: which !== "recap" });
+    if (err) { onError(err); setState(""); return; }
+    // the server may tidy the text (e.g. adds a title to notes): continue from what it stored
+    const j = await fetch(`/api/file?path=${encodeURIComponent(path)}`).then((r) => r.json()).catch(() => null) as { text: string } | null;
+    const stored = j?.text ?? t;
+    setBase(stored);
+    setText((cur) => (cur === t ? stored : cur));
+    setState("saved");
   };
   useEffect(() => {
     if (orig === null || text === base) return;
@@ -353,10 +360,13 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                       <summary>{s.date} <span className="muted small">{STATUS[s.status]}</span>
                         {s.recap && <span className={`status s-${s.recap === "draft" ? "stale" : "ok"}`}>recap {s.recap}</span>}</summary>
                       <div className="small meeting-acts">
-                        {s.files.recap && <button className="tag-chip" onClick={() => setRecap({ kind: k, date: s.date })}>Open recap</button>}
+                        {s.recap === "draft" && <button className="tag-chip" title="Reviewed: its todos become tasks"
+                          onClick={async () => { const r = await fetch(`/api/file?path=${encodeURIComponent(s.files.recap!)}`).then((x) => x.json()) as { text: string };
+                            const err = await postJson("/api/meetings/notes", { kind: k, date: s.date, text: r.text, expect: r.text, which: "recap" });
+                            setMsg(err ?? "Recap marked reviewed."); m.reload(); }}>Mark reviewed</button>}
                         {s.files.zoom && <button className="tag-chip" onClick={() => setOpen(s.files.zoom!)}>Zoom summary</button>}
                       </div>
-                      {seen.has(`${k}/${s.date}`) && s.files.recap && <div><div className="mini-head">recap</div><FileBody path={s.files.recap} /></div>}
+                      {seen.has(`${k}/${s.date}`) && s.files.recap && <EditDoc kind={k} day={s.date} which="recap" path={s.files.recap} onError={setMsg} />}
                       {seen.has(`${k}/${s.date}`) && (["notes", "slides", "slack"] as Which[]).filter((w) => s.files[w]).map((w) => (
                         <EditDoc key={w} kind={k} day={s.date} which={w} path={s.files[w]!} onError={setMsg} />))}
                     </details>
