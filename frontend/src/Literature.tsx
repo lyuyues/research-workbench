@@ -4,7 +4,7 @@ import type { Check, PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { useSubRoute } from "./route";
 
-interface Paper { title: string; line: number; read: Check | null; fields: Record<string, string>;
+interface Paper { title: string; line: number; read: Check | null; fields: Record<string, string>; abstract?: string;
   links: { label: string; path: string; anchor: string | null }[]; body: string; doi: string | null }
 interface FileRef { name: string; path: string; mtime: number }
 interface Lit { digests: string[]; digest: string | null; path?: string; intro: string;
@@ -159,6 +159,7 @@ export function Literature({ onPrompt }: PanelProps) {
                     <div className="small muted">{p.fields.Authors}</div>
                     <div className="small">{p.fields.Venue}{p.doi && <> · <a href={p.doi} target="_blank" rel="noreferrer">DOI</a></>}</div>
                     {summaryOf(p.fields) && <p className="small"><Inline text={summaryOf(p.fields)} /></p>}
+                    {p.abstract && <p className="small abstract" tabIndex={0}>{p.abstract}</p>}
                     {p.body && <details className="small"><summary>Relevance to projects / notes</summary><Markdown text={p.body} base={d.path} /></details>}
                     <div className="paper-actions">
                       {p.read && d.path && <CheckItem path={d.path} item={p.read} onDone={lit.reload} onError={setMsg}>Read</CheckItem>}

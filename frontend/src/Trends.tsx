@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { AskContext, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import type { PanelProps } from "./common";
 import { addToReading } from "./Reading";
-import { Replyable, SortableCards, resetCardOrder } from "./Cards";
+import { Replyable, SortableCards } from "./Cards";
 
 interface Topic { id?: string; name: string; keywords: string[] }
 interface Source { name: string; url: string; kind: Kind; watch?: "feed" | "page"; all: boolean; enabled: boolean }
@@ -77,7 +77,6 @@ function Settings({ config, onSaved, onError }: { config: Config | null; onSaved
 }
 
 export function Trends({ onPrompt, onReply }: PanelProps) {
-  const [layout, setLayout] = useState(0);
   const [day, setDay] = useState<string | null>(null);
   const v = useJson<View>(`/api/trends${day ? `?day=${day}` : ""}`);
   const [kind, setKind] = useState<Kind | "all">("all");
@@ -156,8 +155,6 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
           </select>
         )}
         <button onClick={fetchNow}>Fetch now</button>
-        <button className="linkish small" title="Put the items back in their default order (relevance, then newest)" onClick={() => {
-          resetCardOrder(showSaved ? "cardOrder:trends:saved" : `cardOrder:trends:${d?.day}`); setLayout((n) => n + 1); }}>Reset order</button>
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {v.error && <p className="error">{v.error}</p>}
@@ -165,7 +162,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
       {showSaved && saved && (
         <section>
           <p className="muted small">{saved.length ? `${saved.length} saved for later — newest first. Tap ★ to remove.` : "Nothing saved yet — tap ☆ on an item to keep it here."}</p>
-          <SortableCards key={`saved-${layout}`} storageKey="cardOrder:trends:saved" className="trend-list" items={saved.map((x) => ({
+          <SortableCards key="saved" storageKey="cardOrder:trends:saved" className="trend-list" items={saved.map((x) => ({
             id: x.id, label: x.title.slice(0, 60),
             node: <div>{x.day && <div className="muted small saved-day">from {x.day} · saved {ago(x.saved_at)}</div>}{card(x)}</div> }))} />
         </section>
@@ -176,7 +173,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
           <p className="muted small">{d.items.length} new items
             {!d.summarized && " · Chinese summaries not written yet"}
             {d.errors.length > 0 && <span title={d.errors.map((e) => `${e.source}: ${e.error}`).join("\n")}> · {d.errors.length} source(s) failed</span>}</p>
-          {d.headline && <section className="card"><h3>Today's headline</h3><p>{d.headline}</p></section>}
+          {d.headline && <div className="claude-say"><h3>Today's headline</h3><p>{d.headline}</p></div>}
           <div className="subnav sub2" role="tablist" aria-label="Type">
             {KINDS.map(([k, l]) => {
               const n = k === "all" ? d.items.length : d.items.filter((x) => x.kind === k).length;
@@ -191,7 +188,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
             <label className="small"><input type="checkbox" checked={relevantOnly} onChange={(e) => setRelevantOnly(e.target.checked)} /> relevant to my research only</label>
           </div>
           {items.length === 0 && <p className="muted">Nothing matches these filters.</p>}
-          <SortableCards key={`${d.day}-${layout}`} storageKey={`cardOrder:trends:${d.day}`} className="trend-list"
+          <SortableCards key={d.day} storageKey={`cardOrder:trends:${d.day}`} className="trend-list"
             items={items.map((x) => ({ id: x.id, label: x.title.slice(0, 60), node: card(x) }))} />
         </>
       )}

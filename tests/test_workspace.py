@@ -194,6 +194,10 @@ def test_literature(root):
     assert p["title"] == "Paper A" and p["read"]["checked"] is False
     assert p["doi"] == "https://doi.org/10.1/abc"
     assert p["fields"]["Summary"] == "one-line summary"
+    assert p["abstract"] == ""  # no candidates file
+    (root / "literature-radar/candidates").mkdir(parents=True, exist_ok=True)
+    (root / "literature-radar/candidates/2026-11-09-raw.json").write_text(json.dumps([{"title": "Paper  A.", "abstract": "Abs A"}]))
+    assert Workspace(root).literature()["groups"][0]["papers"][0]["abstract"] == "Abs A"
     assert p["links"] == [{"label": "Quick summary", "path": "literature-radar/reading-notes/2026-11-09-summaries.md",
                            "anchor": "1-paper-a"}]
     assert lit["groups"][1]["papers"] == []

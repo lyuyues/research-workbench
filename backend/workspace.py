@@ -88,6 +88,10 @@ class EditConflict(Exception):
     """The file changed under us (line moved/edited) — the UI must reload."""
 
 
+
+def _title_key(t: str) -> str:
+    return re.sub(r"[^a-z0-9]", "", t.lower())
+
 class Workspace:
     def __init__(self, root: Path, projects: Projects | None = None):
         self.projects = projects or Projects(Path(root))
@@ -455,8 +459,10 @@ class Workspace:
                 elif line.strip():
                     paper["body"].append(line)
             out["intro"] = "\n".join(intro).strip()
+            abstracts = self._radar_abstracts(name.replace("-weekly.md", "-raw.json"))
             for g in out["groups"]:
                 for p in g["papers"]:
+                    p["abstract"] = abstracts.get(_title_key(p["title"]), "")
                     p["body"] = "\n".join(p["body"]).strip()
                     doi = re.search(r"\((https://doi\.org/[^)]+)\)", p["fields"].get("DOI", ""))
                     p["doi"] = doi.group(1) if doi else None
@@ -465,6 +471,14 @@ class Workspace:
                                for f in notes.glob("*.md")), key=lambda x: -(x["mtime"] or 0))[:40] \
             if notes.is_dir() else []
         return out
+
+    def _radar_abstracts(self, raw: str) -> dict[str, str]:
+        """Title key -> abstract from the radar's candidates/<date>-raw.json (the digest itself has no abstracts)."""
+        try:
+            items = json.loads((self.root / "literature-radar" / "candidates" / raw).read_text())
+        except (OSError, ValueError):
+            return {}
+        return {_title_key(x.get("title") or ""): x.get("abstract") or "" for x in items if isinstance(x, dict)}
 
     def reading_log(self) -> list[dict]:
         """reading_log/*.md — daily / weekly Zotero reading highlights (tools/zotero_reading_log.py), newest first."""
