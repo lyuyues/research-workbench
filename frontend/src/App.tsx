@@ -209,7 +209,7 @@ function MainApp() {
             {!immersive && <h1>{title}</h1>}
             {projects.error && PROJECT_VIEWS.includes(active) && <p className="error" role="alert">projects.yaml: {projects.error}</p>}
             {tabs.length > 0 && (
-              <div className="subnav" role="tablist" aria-label="Project view">
+              <div className="ptabs" role="tablist" aria-label="Project view">
                 {tabs.map((t) => (
                   <button key={t.id} role="tab" aria-selected={t.id === active} className={t.id === active ? "active" : ""}
                     onClick={() => navigate(t.id)}>{t.id === "projects" ? "Overview" : t.title}</button>

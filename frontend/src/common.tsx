@@ -354,7 +354,7 @@ export const hm = (min: number) => {
 /** The one panel header row: primary action(s) first, then the panel's filters, then — always at the right end —
  *  agent shortcuts and ↻ Refresh. Same place in every panel. */
 export function Toolbar({ reload, actions, onPrompt, primary, children }: {
-  reload: () => void; actions?: [string, string][]; onPrompt: (t: string) => void; primary?: React.ReactNode; children?: React.ReactNode;
+  reload: () => void; actions?: [string, string][]; onPrompt?: (t: string) => void; primary?: React.ReactNode; children?: React.ReactNode;
 }) {
   return (
     <div className="toolbar">
@@ -362,11 +362,33 @@ export function Toolbar({ reload, actions, onPrompt, primary, children }: {
       {children}
       <span className="toolbar-end">
         {actions?.map(([label, prompt]) => (
-          <button key={label} className="quick" title={prompt} onClick={() => onPrompt(prompt)}>{label}</button>
+          <button key={label} className="quick" title={prompt} onClick={() => onPrompt?.(prompt)}>{label}</button>
         ))}
         <button onClick={reload} aria-label="Refresh" title="Refresh">↻</button>
       </span>
     </div>
+  );
+}
+
+/** A card that folds to one summary line (title · note). Open/closed is remembered per `id`. */
+export function Section({ id, title, note, defaultOpen = true, children }: {
+  id: string; title: string; note?: React.ReactNode; defaultOpen?: boolean; children: React.ReactNode;
+}) {
+  const key = `section:${id}`;
+  const [open, setOpen] = useState(() => {
+    try { const v = localStorage.getItem(key); return v === null ? defaultOpen : v === "1"; } catch { return defaultOpen; }
+  });
+  const toggle = (e: React.SyntheticEvent<HTMLDetailsElement>) => {
+    const o = e.currentTarget.open;
+    if (o === open) return;
+    setOpen(o);
+    try { localStorage.setItem(key, o ? "1" : "0"); } catch { /* private mode */ }
+  };
+  return (
+    <details className="card section" open={open} onToggle={toggle}>
+      <summary><b>{title}</b>{note && <span className="muted small"> · {note}</span>}</summary>
+      {open && children}
+    </details>
   );
 }
 
