@@ -155,6 +155,10 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
             {d.days.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         )}
+        {!showSaved && !settings && d?.day && <span className="muted small">{d.items.length} new items
+          {!d.summarized && " · Chinese summaries not written yet"}
+          {d.errors.length > 0 && <> · <span className="hover-pop" tabIndex={0}>{d.errors.length} source(s) failed
+            <span className="pop" role="tooltip">{d.errors.map((e) => <span key={e.source}><b>{e.source}</b> {e.error}</span>)}</span></span></>}</span>}
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {v.error && <p className="error">{v.error}</p>}
@@ -170,11 +174,8 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
       {!showSaved && d && !d.day && <p className="muted">No trends yet. The feed is fetched daily at 6:30 — or press ↻.</p>}
       {!showSaved && d && d.day && (
         <>
-          <p className="muted small">{d.items.length} new items
-            {!d.summarized && " · Chinese summaries not written yet"}
-            {d.errors.length > 0 && <> · <span className="hover-pop" tabIndex={0}>{d.errors.length} source(s) failed
-              <span className="pop" role="tooltip">{d.errors.map((e) => <span key={e.source}><b>{e.source}</b> {e.error}</span>)}</span></span></>}</p>
           {d.headline && <div className="claude-say"><p>{d.headline}</p></div>}
+          <div className="filter-line">
           <div className="subnav sub2" role="tablist" aria-label="Type">
             {KINDS.map(([k, l]) => {
               const n = k === "all" ? d.items.length : d.items.filter((x) => x.kind === k).length;
@@ -182,7 +183,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
               return <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? "active" : ""} onClick={() => setKind(k)}>{l} {n}</button>;
             })}
           </div>
-          <div className="toolbar">
+          <div className="topic-chips">
             {[...names].map(([id, name]) => {
               // count within the chosen type (and relevance), so the numbers match what a click shows
               const n = d.items.filter((x) => (kind === "all" || x.kind === kind) && (!relevantOnly || (x.relevance ?? 0) >= 2)
@@ -192,6 +193,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
                 onClick={() => setTopics((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))}>{name} {n}</button>;
             })}
             <label className="small"><input type="checkbox" checked={relevantOnly} onChange={(e) => setRelevantOnly(e.target.checked)} /> relevant to my research only</label>
+          </div>
           </div>
           {items.length === 0 && <p className="muted">Nothing matches these filters.</p>}
           <SortableCards key={d.day} storageKey={`cardOrder:trends:${d.day}`} className="trend-list"

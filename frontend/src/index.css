@@ -548,6 +548,9 @@ details.fold > :not(summary) { padding: 0 0 var(--sp-3) 1.5em; }
 /* Sortable cards (Today): grip bar at the top of each card; wide items span the row. */
 .sortable .sort-item { position: relative; min-width: 0; }
 .sortable .sort-item.wide { grid-column: 1 / -1; }
+.filter-line { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); margin-bottom: var(--sp-3); }
+.filter-line > .subnav { margin: 0; }
+.topic-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-meta); }
 /* One column of full-width cards (a tab about one thing, e.g. one meeting) */
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }
 .sortable .sort-item > .card { height: 100%; box-sizing: border-box; }
