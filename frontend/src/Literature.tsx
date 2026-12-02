@@ -148,7 +148,7 @@ export function Literature({ onPrompt }: PanelProps) {
 
       {d && view === "Radar" && !open && (
         <>
-          {d.intro && <Markdown text={introEn(d.intro)} base={d.path} />}
+          {d.intro && <div className="claude-say" title="Claude's summary"><Markdown text={introEn(d.intro)} base={d.path} /></div>}
           {d.groups.map((g) => (
             <section key={g.title}>
               <h2 className="section-title">{groupEn(g.title)} <span className="muted small">{g.papers.length}</span></h2>
