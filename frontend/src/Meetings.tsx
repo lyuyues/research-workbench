@@ -315,7 +315,6 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                 <section className="card meeting">
                   <div className="card-head"><h2>Next meeting</h2><span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span></div>
                   <p className="small"><b>{fmt(v.next)}</b> <span className="muted">· {until(v.next, d.now)}{k === "advisor" ? " · 1 hour, may be cancelled" : " · 2 slides + speaking notes"}</span></p>
-                  {v.last && <div className="small muted">last: {v.last}</div>}
                   <div className="toolbar">
                     <button className="quick" onClick={() => onPrompt(k === "advisor" ? PROMPTS.advisor(v.next_date, v.last) : PROMPTS.group(v.next_date))}>
                       {c.files.slides ? "Update slides" : "Prepare slides"}</button>
