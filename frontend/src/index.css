@@ -399,7 +399,6 @@ table.sections .ask { padding: 2px 8px; }
 .tl-topic-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; flex: none; vertical-align: middle; }
 .tl-tracks { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(360px, 100%), 1fr)); gap: 4px 20px; margin: 4px 0 8px; }
 .tl-track-head { display: flex; flex-wrap: wrap; gap: 6px; align-items: baseline; font-size: 14px; }
-.tl-month { font-size: 13px; color: var(--muted); font-weight: 600; margin: 12px 0 2px; padding-bottom: 2px; border-bottom: 1px solid var(--line); }
 .tl-row .check { margin: 0; }
 .tl-card .linkish { padding: 4px 0; }
 @media (max-width: 600px) { .tl-row { grid-template-columns: 92px minmax(0, 1fr); } .tl-when { display: none; } }

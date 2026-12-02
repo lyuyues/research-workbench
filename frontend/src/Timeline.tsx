@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckItem, Inline, useJson } from "./common";
+import { CheckItem, Inline, Section, useJson } from "./common";
 
 interface Item { line: number; raw: string; checkbox: boolean; checked: boolean; date: string; time: string | null;
   title: string; note: string | null; tags: string[]; done: boolean; days: number; overdue: boolean; text?: string; link?: string | null }
@@ -87,17 +87,17 @@ export function TimelineSection({ onError }: { onError: (m: string) => void }) {
     );
   };
 
-  const out: React.ReactNode[] = [];
-  let lastMonth = "";
-  for (const i of list) {
-    const m = month(i.date);
-    if (m !== lastMonth) { out.push(<h3 key={`m-${m}`} className="tl-month">{m}</h3>); lastMonth = m; }
-    out.push(row(i));
-  }
+  // One fold line per month; only this month is open by default.
+  const months = new Map<string, typeof list>();
+  for (const i of list) { const m = month(i.date); months.set(m, [...(months.get(m) ?? []), i]); }
+  const thisMonth = month(new Date().toISOString().slice(0, 10));
+  const out = [...months].map(([m, items]) => (
+    <Section key={m} id={`timeline:${m}`} title={m} note={`${items.length}`} defaultOpen={m === thisMonth}>{items.map(row)}</Section>
+  ));
 
   return (
     <>
-      <h2 className="section-title">Timeline <span className="muted small">from {v.path}{gs?.configured ? " + Google Calendar" : ""} · edit the file or ask the agent</span></h2>
+      <h2 className="section-title">Timeline</h2>
       <section className="card tl-card">
         <div className="tl-topics" role="group" aria-label="Topics">
           <button className={`chip ${live.length === 0 ? "on" : ""}`} onClick={() => save(new Set())}>All</button>
