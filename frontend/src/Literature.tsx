@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckItem, FileView, Inline, PageTabs, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
+import { AskContext, CheckItem, FileView, Inline, PageTabs, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
 import type { Check, PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { useSubRoute } from "./route";
@@ -109,7 +109,7 @@ function RadarSettings({ onMsg }: { onMsg: (m: string) => void }) {
   );
 }
 
-export function Literature({ onAsk, onPrompt }: PanelProps) {
+export function Literature({ onPrompt }: PanelProps) {
   const [digest, setDigest] = useState<string | null>(null);
   const lit = useJson<Lit>(`/api/literature${digest ? `?digest=${encodeURIComponent(digest)}` : ""}`);
   // The tab is part of the address: #/literature/radar | notes | settings
@@ -168,7 +168,7 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
                           url: p.doi ?? "", doi: p.doi ?? "", source: "radar" });
                         if (err) setMsg(err);
                       }}>Read</button>
-                      <button className="ask" onClick={() => onAsk(p.title, `${p.title}\n${p.fields.Authors ?? ""}\n${p.fields.Venue ?? ""}\n${p.doi ?? ""}\n${summaryOf(p.fields)}\n${p.body}`)}>Ask agent</button>
+                      <AskContext label={p.title} text={() => `${p.title}\n${p.fields.Authors ?? ""}\n${p.fields.Venue ?? ""}\n${p.doi ?? ""}\n${summaryOf(p.fields)}\n${p.body}`} />
                     </div>
                   </article>
                 ))}

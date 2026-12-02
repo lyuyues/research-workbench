@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileView, Notice, Section, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, FileView, Notice, Section, Toolbar, ago, postJson, useJson, when } from "./common";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
 
@@ -17,7 +17,7 @@ const shelf = (b: Book) => {
   return c.split(" / ").slice(1).join(" › ") || c;
 };
 
-function BookCard({ b, onMsg, onAsk }: { b: Book; onMsg: (m: string) => void; onAsk: PanelProps["onAsk"] }) {
+function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
   const r = b.reading!;
   const [asked, setAsked] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -28,8 +28,7 @@ function BookCard({ b, onMsg, onAsk }: { b: Book; onMsg: (m: string) => void; on
     <article className="card book">
       <div className="card-head">
         <b className="book-title">{b.title}</b>
-        <button className="ask small" onClick={() => onAsk(`Book: ${b.title.slice(0, 50)}`,
-          `${b.title}\n${b.authors.join("; ")}\nShelf: ${shelf(b)}\nLast opened ${new Date(r.last_read * 1000).toLocaleDateString()}, page ${r.page ?? "?"}${r.pages ? ` of ${r.pages}` : ""}`)}>Ask agent</button>
+        <AskContext label={`Book: ${b.title.slice(0, 50)}`} text={() => `${b.title}\n${b.authors.join("; ")}\nShelf: ${shelf(b)}\nLast opened ${new Date(r.last_read * 1000).toLocaleDateString()}, page ${r.page ?? "?"}${r.pages ? ` of ${r.pages}` : ""}`} />
       </div>
       <div className="muted small">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
       <div className="book-progress">
@@ -62,7 +61,7 @@ function BookCard({ b, onMsg, onAsk }: { b: Book; onMsg: (m: string) => void; on
   );
 }
 
-export function Books({ onAsk, onPrompt }: PanelProps) {
+export function Books({ onPrompt }: PanelProps) {
   const s = useJson<Shelf>("/api/bookshelf");
   const log = useJson<{ name: string; path: string; mtime: number | null }[]>("/api/reading-log").data ?? [];
   const [open, setOpen] = useState<string | null>(null);
@@ -80,7 +79,7 @@ export function Books({ onAsk, onPrompt }: PanelProps) {
         <>
           <h2 className="section-title">Reading now <span className="muted small">opened in the last {RECENT_DAYS} days · {recent.length}</span></h2>
           {recent.length === 0 && <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>}
-          <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} onAsk={onAsk} />)}</div>
+          <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} />)}</div>
           {earlier.length > 0 && (
             <Section id="books:earlier" title="Earlier" defaultOpen={false} note={`${earlier.length} books opened before`}>
               <ul className="filelist">{earlier.map((b) => (

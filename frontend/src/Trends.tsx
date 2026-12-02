@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { AskContext, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import type { PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { Replyable, SortableCards, resetCardOrder } from "./Cards";
@@ -76,7 +76,7 @@ function Settings({ config, onSaved, onError }: { config: Config | null; onSaved
   );
 }
 
-export function Trends({ onAsk, onPrompt, onReply }: PanelProps) {
+export function Trends({ onPrompt, onReply }: PanelProps) {
   const [layout, setLayout] = useState(0);
   const [day, setDay] = useState<string | null>(null);
   const v = useJson<View>(`/api/trends${day ? `?day=${day}` : ""}`);
@@ -135,8 +135,7 @@ export function Trends({ onAsk, onPrompt, onReply }: PanelProps) {
                     const err = await addToReading({ title: x.title, url: x.url, authors: x.authors ?? [], source: "trends" });
                     if (err) setMsg(err);
                   }}>Read</button>)}{" "}
-                {!onReply && <button className="ask small" onClick={() => onAsk(`Trend: ${x.title.slice(0, 60)}`,
-                  `${x.title}\n${x.url}\nSource: ${x.source} (${x.kind})\n${x.zh ?? ""}\n${x.snippet}`)}>Ask agent</button>}
+                {!onReply && <AskContext label={`Trend: ${x.title.slice(0, 60)}`} text={() => `${x.title}\n${x.url}\nSource: ${x.source} (${x.kind})\n${x.zh ?? ""}\n${x.snippet}`} />}
               </article>
               </Replyable>
   );

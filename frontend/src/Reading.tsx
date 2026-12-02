@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { FullscreenButton, Markdown, Notice, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, FullscreenButton, Markdown, Notice, Toolbar, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -477,7 +477,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
         <button onClick={() => setZoom((z) => clampZoom(z - 0.15))} aria-label="Zoom out">−</button>
         <span className="small muted">{Math.round(zoom * 100)}%</span>
         <button onClick={() => setZoom((z) => clampZoom(z + 0.15))} aria-label="Zoom in">+</button>
-        <button className="ask" onClick={() => onAsk(`Paper: ${p.title.slice(0, 50)}`, card(p))}>Ask about this paper</button>
+        <AskContext label={`Paper: ${p.title.slice(0, 50)}`} text={() => card(p)} />
         <button className="quick" onClick={() => onPrompt(READ_PROMPTS.full(p))}>Full notes (template)</button>
         <button className="quick" onClick={() => onPrompt(READ_PROMPTS.save(p))}>Save discussion → notes</button>
         <PaperAudio id={id} hasPdf={p.pdf_state === "ok"} />

@@ -20,7 +20,7 @@ import { Meetings } from "./Meetings";
 import { Annotations } from "./Annotations";
 import { Writing } from "./Writing";
 import { Weekly } from "./Weekly";
-import { FileView, PageTabs, resolveLink, Toasts } from "./common";
+import { CTX_TYPE, FileView, PageTabs, contextOf, resolveLink, Toasts } from "./common";
 import { LivePdf } from "./LivePdf";
 import { Splitter, useColumnWidths } from "./Splitter";
 import { MusicPlayer } from "./MusicPlayer";
@@ -139,6 +139,16 @@ function MainApp() {
     setViewer(target);
   };
   const aside = useRef<HTMLElement>(null);
+  const [dropping, setDropping] = useState(false);
+  // Dragging a selection out of an object on the page carries that object's context (AskContext) along.
+  useEffect(() => {
+    const on = (e: DragEvent) => {
+      const c = contextOf(e.target as Node);
+      if (c && e.dataTransfer) e.dataTransfer.setData(CTX_TYPE, JSON.stringify({ ...c, quote: window.getSelection()?.toString().trim() || undefined }));
+    };
+    document.addEventListener("dragstart", on);
+    return () => document.removeEventListener("dragstart", on);
+  }, []);
   const mobile = useIsMobile();
   // Immersive panels (Brain) fill the whole content area; the agent becomes a slide-out drawer there too.
   const immersive = !mobile && active === "brain";
@@ -249,7 +259,20 @@ function MainApp() {
         {!readOnly && <AudioDock />}
         <Toasts />
       </main>
-      {!readOnly && <aside id="agent-drawer" ref={aside} className={`agent ${drawer ? "open" : ""}`} aria-hidden={hidden || undefined}>
+      {!readOnly && <aside id="agent-drawer" ref={aside} className={`agent ${drawer ? "open" : ""}${dropping ? " drop-ctx" : ""}`} aria-hidden={hidden || undefined}
+        onDragOver={(e) => { if (e.dataTransfer.types.includes(CTX_TYPE) || e.dataTransfer.types.includes("text/plain")) { e.preventDefault(); setDropping(true); } }}
+        onDragLeave={(e) => { if (e.currentTarget === e.target) setDropping(false); }}
+        onDrop={(e) => {
+          // Something dragged in from the page: its object's full context (+ the selected text), or plain text.
+          setDropping(false);
+          const raw = e.dataTransfer.getData(CTX_TYPE), plain = e.dataTransfer.getData("text/plain").trim();
+          if (!raw && !plain) return;
+          e.preventDefault();
+          if (tucked) toggleDock();
+          const c = raw ? JSON.parse(raw) as { label: string; text: string; quote?: string } : null;
+          if (c) ask(c.label, c.quote ? `${c.text}\n\nSelected: ${c.quote}` : c.text);
+          else ask(plain.split("\n")[0].slice(0, 50), plain);
+        }}>
         <AgentChat panel={active} attachment={attachment} preset={preset} onDetach={() => setAttachment(null)}
           onClose={() => setDrawer(false)} />
       </aside>}

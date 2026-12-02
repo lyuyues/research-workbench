@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileView, Toolbar, hm, useJson } from "./common";
+import { AskContext, FileView, Toolbar, hm, useJson } from "./common";
 import type { PanelProps } from "./common";
 
 interface Week { week_start: string; week_end: string; today: string; total_minutes: number;
@@ -19,7 +19,7 @@ const shift = (iso: string, days: number) => {
 };
 const DOW = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
 
-export function Weekly({ onAsk, onPrompt }: PanelProps) {
+export function Weekly({ onPrompt }: PanelProps) {
   const [week, setWeek] = useState<string | null>(null);
   const { data, error, reload } = useJson<Week>(`/api/weekly${week ? `?week=${week}` : ""}`);
   const [open, setOpen] = useState<string | null>(null);
@@ -47,7 +47,7 @@ export function Weekly({ onAsk, onPrompt }: PanelProps) {
           <div className="cards">
             <section className="card">
               <div className="card-head"><h2>Time by project</h2><span className="muted small">{hm(data.total_minutes)}</span>
-                <button className="ask" onClick={() => onAsk(`Time ${data.week_start}`, summary)}>Ask agent</button></div>
+                <AskContext label={`Time ${data.week_start}`} text={() => summary} /></div>
               {data.by_project.length === 0 && <p className="muted">No time logged this week (time_log.jsonl).</p>}
               {data.by_project.map((p) => (
                 <div key={p.project} className="bar-row">

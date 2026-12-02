@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { CheckItem, Inline, Markdown, Notice, Toolbar, ago, useJson } from "./common";
+import { AskContext, CheckItem, Inline, Markdown, Notice, Toolbar, ago, useJson } from "./common";
 import type { Check, PanelProps } from "./common";
 import { ProjectLinksInline } from "./Cards";
 
@@ -22,7 +22,7 @@ const REFRESH: [string, string] = ["Refresh project timelines (a few min)",
 const stale = (d?: string) => !!d && (Date.now() - new Date(d).getTime()) / 86_400_000 > 7;
 
 /** All projects, or one project's Overview (`project` set): only its dashboard row, timeline and task group. */
-export function Projects({ project, onAsk, onPrompt }: PanelProps & { project?: string }) {
+export function Projects({ project, onPrompt }: PanelProps & { project?: string }) {
   const tasks = useJson<Tasks>("/api/tasks");
   const pf = useJson<Portfolio>("/api/portfolio");
   const links = useJson<Record<string, Record<string, string>>>("/api/project-links").data;
@@ -59,7 +59,7 @@ export function Projects({ project, onAsk, onPrompt }: PanelProps & { project?: 
             {Object.entries(p.timelines).filter(([name]) => mine(name)).map(([name, tl]) => (
               <section key={name} className="card">
                 <div className="card-head"><h2>{name}</h2><ProjectLinksInline all={links} name={name} />
-                  <button className="ask" onClick={() => onAsk(`${name} timeline`, JSON.stringify(tl, null, 1).slice(0, 6000))}>Ask agent</button></div>
+                  <AskContext label={`${name} timeline`} text={() => JSON.stringify(tl, null, 1).slice(0, 6000)} /></div>
                 {tl.headline && <p className="small">{tl.headline}</p>}
                 <ol className="stages">
                   {tl.stages.map((s) => (
@@ -101,7 +101,7 @@ export function Projects({ project, onAsk, onPrompt }: PanelProps & { project?: 
                   </CheckItem>
                 ))}
                 {m.notes.map((n, k) => <p key={k} className="small muted"><Inline text={n} base="research_tasks.md" /></p>)}
-                <button className="ask" onClick={() => onAsk(m.title, m.items.map((i) => `- [${i.checked ? "x" : " "}] ${i.text}`).join("\n"))}>Ask agent</button>
+                <AskContext label={m.title} text={() => m.items.map((i) => `- [${i.checked ? "x" : " "}] ${i.text}`).join("\n")} />
               </details>
             ))}
           </div>

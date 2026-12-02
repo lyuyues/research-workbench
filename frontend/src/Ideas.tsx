@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileView, Inline, Markdown, Notice, Toolbar, postJson, useJson } from "./common";
+import { AskContext, FileView, Inline, Markdown, Notice, Toolbar, postJson, useJson } from "./common";
 import type { PanelProps } from "./common";
 
 export interface Idea {
@@ -24,7 +24,7 @@ export const SORT: [string, string] = ["Sort inbox now",
   + "archive the notes, and tell me what changed."];
 
 /** Ideas board, laid out by the backbone: main groups as columns, the rest as compact rows below. */
-export function Ideas({ onAsk, onPrompt }: PanelProps) {
+export function Ideas({ onPrompt }: PanelProps) {
   const d = useJson<IdeasData>("/api/ideas");
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -83,7 +83,7 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
           {data!.statuses.map((x) => <option key={x} value={x}>{x}</option>)}
         </select>
         {i.kind === "engineering" && <span className="chip" title="no research angle found yet">engineering</span>}
-        {!compact && <button className="linkish small" onClick={() => onAsk(`Idea: ${i.title}`, `${i.path}\n\n${i.summary}`)}>ask</button>}
+        {!compact && <AskContext label={`Idea: ${i.title}`} text={() => `${i.path}\n\n${i.summary}`} />}
       </div>
     </article>
   );

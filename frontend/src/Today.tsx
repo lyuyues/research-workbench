@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ProjectLinksInline, ReplyableNote, SortableCards, resetCardOrder } from "./Cards";
-import { CheckItem, Inline, Markdown, Notice, Toolbar, ago, postJson, useJson } from "./common";
+import { AskContext, CheckItem, Inline, Markdown, Notice, Toolbar, ago, postJson, useJson } from "./common";
 import type { Check, PanelProps } from "./common";
 import { TimelineSection } from "./Timeline";
 import { QuestionsCard } from "./Annotations";
@@ -194,7 +194,7 @@ export function Today({ onAsk, onPrompt, onReply, onRun }: PanelProps) {
                   const t = e.dataTransfer.getData("text/x-task"); if (t) void addToday(t); } : undefined}>
                 <div className="card-head"><h2>{s.kind === "tasks" ? "Today's tasks" : "Habits"}</h2>
                   <span className="muted small">{done}/{items.length}{s.kind === "tasks" ? " · picked by Claude at 7:00; drag tasks in from / back to All open" : ""}</span>
-                  <button className="ask" onClick={() => onAsk(`${entry.date} ${s.title}`, s.items.map((i) => `- [${i.checked ? "x" : " "}] ${i.text}`).join("\n"))}>Ask agent</button>
+                  <AskContext label={`${entry.date} ${s.title}`} text={() => s.items.map((i) => `- [${i.checked ? "x" : " "}] ${i.text}`).join("\n")} />
                 </div>
                 <div className="progress"><span style={{ width: `${items.length ? (100 * done) / items.length : 0}%` }} /></div>
                 {items.map((i) => {

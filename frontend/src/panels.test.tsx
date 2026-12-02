@@ -89,7 +89,8 @@ describe("Today", () => {
   it("quick actions prefill the agent prompt", async () => {
     vi.stubGlobal("fetch", vi.fn(async (url: string) => json(url === "/api/daily" ? DAILY : TASKS)));
     const onPrompt = vi.fn();
-    render(<Today onAsk={() => {}} onPrompt={onPrompt} />);
+    const { AgentChips } = await import("./common");
+    render(<><Today onAsk={() => {}} onPrompt={onPrompt} /><AgentChips /></>);   // shortcuts live in the agent column
     fireEvent.click(await screen.findByRole("button", { name: "Plan my day" }));
     expect(onPrompt).toHaveBeenCalledWith(expect.stringContaining("Plan my day"));
   });

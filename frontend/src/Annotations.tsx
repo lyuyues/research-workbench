@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { FileView, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
+import { AskContext, FileView, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
 import type { PanelProps } from "./common";
 
 interface Block { id: string; path: string; line: number; end_line: number; end_raw: string; meta: string;
@@ -28,7 +28,7 @@ function Reply({ b, onSaved, onError }: { b: Block; onSaved: () => void; onError
   );
 }
 
-export function Annotations({ onAsk, onPrompt }: PanelProps) {
+export function Annotations({ onPrompt }: PanelProps) {
   const { data, error, reload } = useJson<Data>("/api/annotations");
   const [msg, setMsg] = useState<string | null>(null);
   const [open, setOpen] = useState<string | null>(null);
@@ -48,7 +48,7 @@ export function Annotations({ onAsk, onPrompt }: PanelProps) {
               <div className="card-head">
                 <span className={`status ${b.replied ? "s-ok" : "s-stale"}`}>{b.replied ? "Answered" : "Waiting"}</span>
                 <button className="linkish small" onClick={() => setOpen(b.path)}>{b.path}:{b.line}</button>
-                <button className="ask" onClick={() => onAsk(`${b.path}:${b.line}`, b.text)}>Ask agent</button>
+                <AskContext label={`${b.path}:${b.line}`} text={() => b.text} />
               </div>
               <div className="small muted">{b.heading && `§ ${b.heading} · `}{b.meta} · file changed {when(b.mtime)}</div>
               <Markdown text={b.text} base={b.path} />
@@ -63,7 +63,7 @@ export function Annotations({ onAsk, onPrompt }: PanelProps) {
 
 
 /** One question: heading + text; double-click it to open the reply box underneath. */
-function QuestionItem({ b, onOpen, onAsk, onSaved, onError }: { b: Block; onOpen: (path: string) => void;
+function QuestionItem({ b, onOpen, onSaved, onError }: { b: Block; onOpen: (path: string) => void;
   onAsk: PanelProps["onAsk"]; onSaved: () => void; onError: (m: string) => void }) {
   const [replying, setReplying] = useState(false);
   return (
@@ -72,7 +72,7 @@ function QuestionItem({ b, onOpen, onAsk, onSaved, onError }: { b: Block; onOpen
       <div className="small muted">
         {b.heading ? <b>{b.heading}</b> : null}{b.heading ? " · " : ""}
         <button className="linkish small" onClick={() => onOpen(b.path)}>{b.path.split("/").pop()}</button>
-        {" · "}<button className="linkish small" onClick={() => onAsk(`${b.path}:${b.line}`, b.text)}>Ask agent</button>
+        <AskContext label={`${b.path}:${b.line}`} text={() => b.text} />
       </div>
       <Markdown text={b.text} base={b.path} />
       {replying && <Reply b={b} onSaved={() => { setReplying(false); onSaved(); }} onError={onError} />}

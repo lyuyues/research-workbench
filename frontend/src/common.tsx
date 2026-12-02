@@ -428,25 +428,51 @@ export function FullscreenButton({ full, onClick, className = "" }: { full: bool
   );
 }
 
-/** The one panel header row: primary action(s) first, then the panel's filters, then — always at the right end —
- *  agent shortcuts, when the data was last updated, and ↻ Refresh. Same place in every panel. */
+/** The page's agent shortcuts, shown as chips above the agent's input (they belong to the agent, not the page). */
+export const CHIPS_EVENT = "rp:chips";
+export type Chips = { chips: [string, string][]; run?: (prompt: string) => void };
+let lastChips: Chips = { chips: [] };   // the agent column may mount after the page published
+const publishChips = (c: Chips) => { lastChips = c; window.dispatchEvent(new CustomEvent<Chips>(CHIPS_EVENT, { detail: c })); };
+
+/** The current page's agent shortcuts as chips (above the agent's input). */
+export function AgentChips() {
+  const [c, setC] = useState<Chips>(lastChips);
+  useEffect(() => {
+    setC(lastChips);
+    const on = (e: Event) => setC((e as CustomEvent<Chips>).detail);
+    window.addEventListener(CHIPS_EVENT, on);
+    return () => window.removeEventListener(CHIPS_EVENT, on);
+  }, []);
+  if (!c.chips.length) return null;
+  return <div className="chat-chips">{c.chips.map(([label, prompt]) =>
+    <button key={label} title={prompt} onClick={() => c.run?.(prompt)}>{label}</button>)}</div>;
+}
+
+/** The one panel header row: primary action(s) first, then the panel's filters, then "updated …" at the right end.
+ *  No refresh button: the data reloads when the page opens, when the window comes back into focus, and every
+ *  3 minutes. Agent shortcuts (`actions`) go to the agent column as chips. Same place in every panel. */
 export function Toolbar({ reload, actions, onPrompt, primary, updated, children }: {
   reload: () => void; actions?: [string, string][]; onPrompt?: (t: string) => void; primary?: React.ReactNode;
   updated?: string; children?: React.ReactNode;
 }) {
+  const live = useRef({ reload, onPrompt });
+  live.current = { reload, onPrompt };
+  useEffect(() => {
+    const tick = () => { if (document.visibilityState === "visible") live.current.reload(); };
+    const t = window.setInterval(tick, 3 * 60_000);
+    window.addEventListener("focus", tick);
+    return () => { window.clearInterval(t); window.removeEventListener("focus", tick); };
+  }, []);
+  const key = JSON.stringify(actions ?? []);
+  useEffect(() => {
+    publishChips({ chips: actions ?? [], run: (p) => live.current.onPrompt?.(p) });
+    return () => { publishChips({ chips: [] }); };
+  }, [key]);  // eslint-disable-line react-hooks/exhaustive-deps
   return (
     <div className="toolbar">
       {primary}
       {children}
-      <span className="toolbar-end">
-        {actions?.map(([label, prompt]) => (
-          <button key={label} className="quick" title={prompt} onClick={() => onPrompt?.(prompt)}>{label}</button>
-        ))}
-        {updated && <span className="muted small">updated {updated}</span>}
-        {/* spins once on every click, so a refresh that changes nothing still shows it happened */}
-        <button className="refresh" onClick={(e) => { const b = e.currentTarget; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); reload(); }}
-          onAnimationEnd={(e) => e.currentTarget.classList.remove("spin")} aria-label="Refresh" title="Refresh">↻</button>
-      </span>
+      {updated && <span className="toolbar-end muted small">updated {updated}</span>}
     </div>
   );
 }

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useReducer, useRef, useState } from "react";
 import { initialState, reducer } from "./agentReducer";
 import type { AgentEvent } from "./agentReducer";
+import { AgentChips } from "./common";
 
 const wsUrl = () => `${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/agent`;
 
@@ -257,6 +258,7 @@ export function AgentChat({ panel, attachment = null, onDetach, onClose, connect
           ))}
         </div>
       )}
+      <AgentChips />
       <div
         className={`chat-input${dragOver ? " drag" : ""}`}
         onDragOver={(e) => { if (e.dataTransfer.types.includes("Files")) { e.preventDefault(); setDragOver(true); } }}

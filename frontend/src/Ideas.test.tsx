@@ -61,9 +61,10 @@ describe("Ideas", () => {
   it("sends the compare prompt", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => json(DATA)));
     const onPrompt = vi.fn();
-    render(<Ideas onAsk={() => {}} onPrompt={onPrompt} />);
+    const { AgentChips } = await import("./common");
+    render(<><Ideas onAsk={() => {}} onPrompt={onPrompt} /><AgentChips /></>);   // shortcuts live in the agent column
     await screen.findByText("Purpose lens");
-    fireEvent.click(screen.getByText("Find commonalities"));
+    fireEvent.click(await screen.findByText("Find commonalities"));
     expect(onPrompt.mock.calls[0][0]).toContain("groups.yaml");
   });
 
