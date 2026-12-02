@@ -1,0 +1,70 @@
+/* Outline drawer for /reports/*.html (injected by the backend for every viewer).
+ * One arrow tab on the left edge (› show, ‹ hide — like the platform's agent edge); the drawer lists the page's
+ * h2–h4 headings, rebuilt each time it opens (headings can change, e.g. language switch). Click = jump there.
+ * Open/closed is remembered. Pages with fewer than two headings get no tab. */
+(function () {
+  "use strict";
+  var KEY = "report-outline:open";
+  var W = 260;
+  var heads = function () {
+    return Array.prototype.filter.call(document.querySelectorAll("h2,h3,h4"), function (h) {
+      return h.textContent.trim() && !h.closest("template,#ro-drawer") && h.offsetParent !== null;
+    });
+  };
+  if (heads().length < 2) return;
+
+  var css = document.createElement("style");
+  css.textContent = [
+    "#ro-tab{position:fixed;top:50%;left:0;margin-top:-28px;width:16px;height:56px;padding:0;z-index:60;cursor:pointer;",
+    "  border:1px solid #e3e6eb;border-left:0;border-radius:0 6px 6px 0;background:#f1f3f6;color:#6b7280;font:14px/1 system-ui,sans-serif;transition:left .2s}",
+    "#ro-tab:hover{background:#2f5bd3;border-color:#2f5bd3;color:#fff}",
+    "#ro-drawer{position:fixed;top:0;bottom:0;left:0;width:" + W + "px;z-index:59;overflow-y:auto;box-sizing:border-box;padding:16px 10px 16px 14px;",
+    "  background:#fff;border-right:1px solid #e3e6eb;box-shadow:4px 0 16px rgba(0,0,0,.08);transform:translateX(-100%);transition:transform .2s;",
+    "  font:13px/1.35 Inter,system-ui,sans-serif}",
+    "body.ro-open #ro-drawer{transform:none}body.ro-open #ro-tab{left:" + W + "px}",
+    "#ro-drawer a{display:block;padding:4px 6px;border-radius:6px;color:#1f2430;text-decoration:none}",
+    "#ro-drawer a:hover{background:#f1f3f6}#ro-drawer a.on{color:#2f5bd3;font-weight:600}",
+    "#ro-drawer a.l3{padding-left:18px;color:#4b5563}#ro-drawer a.l4{padding-left:30px;color:#6b7280}",
+    "@media (prefers-color-scheme: dark){#ro-tab{background:#1c2029;border-color:#262c36;color:#8b93a1}",
+    "  #ro-drawer{background:#171b22;border-color:#262c36}#ro-drawer a{color:#e4e7ec}#ro-drawer a:hover{background:#1c2029}",
+    "  #ro-drawer a.l3{color:#b4bac6}#ro-drawer a.l4{color:#8b93a1}#ro-drawer a.on{color:#7aa2ff}}"
+  ].join("\n");
+  document.head.appendChild(css);
+
+  var drawer = document.createElement("nav");
+  drawer.id = "ro-drawer"; drawer.setAttribute("aria-label", "Outline");
+  var tab = document.createElement("button");
+  tab.id = "ro-tab"; tab.type = "button"; tab.setAttribute("aria-controls", "ro-drawer");
+  document.body.appendChild(drawer); document.body.appendChild(tab);
+
+  var links = [];
+  function build() {
+    drawer.textContent = ""; links = [];
+    heads().forEach(function (h, i) {
+      if (!h.id) h.id = "ro-" + i;
+      var a = document.createElement("a");
+      a.href = "#" + h.id; a.textContent = h.textContent.trim(); a.className = "l" + h.tagName[1];
+      a.addEventListener("click", function (e) { e.preventDefault(); h.scrollIntoView({ behavior: "smooth", block: "start" }); });
+      drawer.appendChild(a); links.push([a, h]);
+    });
+    mark();
+  }
+  function mark() {   // highlight the section being read
+    var cur = null;
+    links.forEach(function (x) { if (x[1].getBoundingClientRect().top < 120) cur = x; });
+    links.forEach(function (x) { x[0].classList.toggle("on", x === cur); });
+  }
+  function set(open) {
+    document.body.classList.toggle("ro-open", open);
+    tab.textContent = open ? "‹" : "›";
+    tab.title = open ? "Hide outline" : "Show outline";
+    tab.setAttribute("aria-expanded", String(open));
+    if (open) build();
+    try { localStorage.setItem(KEY, open ? "1" : "0"); } catch (e) { /* private mode */ }
+  }
+  tab.addEventListener("click", function () { set(!document.body.classList.contains("ro-open")); });
+  addEventListener("scroll", function () { if (links.length) mark(); }, { passive: true });
+  var saved = null;
+  try { saved = localStorage.getItem(KEY); } catch (e) { /* private mode */ }
+  set(saved === "1");
+})();
