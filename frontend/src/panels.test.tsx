@@ -169,7 +169,7 @@ describe("Meetings", () => {
     questions: [{ kind: "advisor", line: 6, raw: "- [ ] Drop the survey?", checked: false, text: "Drop the survey?" }],
     action_items: [{ date: "2026-08-01", items: [{ id: "V-MEET801-2", line: 3, raw: "- [ ] V-MEET801-2 Survey", checked: false, text: "Survey" }] }] };
 
-  it("one tab per meeting + action items; prefills prompts, adds a question, shows the Slack update", async () => {
+  it("one tab per meeting + action items; prefills prompts, shows the Slack update", async () => {
     window.location.hash = "#/meetings";
     const fetchMock = vi.fn(async (url: string) =>
       url === "/api/meetings" ? json(VIEW) : url.startsWith("/api/file") ? json({ text: "*Progress* hi the advisor" }) : json({ ok: true }));
@@ -180,10 +180,7 @@ describe("Meetings", () => {
     expect(await screen.findByText("*Progress* hi the advisor")).toBeTruthy();   // advisor tab first
     fireEvent.click(screen.getByRole("button", { name: "Cancelled → Slack update" }));
     expect(onPrompt.mock.calls[0][0]).toMatch(/2026-11-13_slack\.md/);
-    expect(screen.getByText("Drop the survey?")).toBeTruthy();
-    fireEvent.change(screen.getByLabelText("New question"), { target: { value: "Which venue?" } });
-    fireEvent.click(screen.getByRole("button", { name: "Add" }));
-    await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/meetings/question")).toBe(true));
+    expect(screen.queryByLabelText("New question")).toBeNull();   // questions card removed
     fireEvent.click(screen.getByRole("tab", { name: "Group meeting" }));
     await waitFor(() => expect(screen.getByRole("tab", { name: "Group meeting", selected: true })).toBeTruthy());
     fireEvent.click(screen.getByRole("button", { name: "Prepare slides" }));

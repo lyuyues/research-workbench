@@ -271,14 +271,8 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
   const toggle = (kind: Kind, which: Which) => setNotesRaw((n) => (n?.kind === kind && n.which === which ? null : { kind, which }));
   const isOpen = (kind: Kind, which: Which) => notes?.kind === kind && notes.which === which;
   const [histEdit, setHistEdit] = useState<{ kind: Kind; date: string; which: Which } | null>(null);
-  const [q, setQ] = useState("");
   const [msg, setMsg] = useState<string | null>(null);
   const d = m.data;
-  const addQ = async () => {
-    const err = await postJson("/api/meetings/question", { kind: tab === "group" ? "group" : "advisor", text: q });
-    if (err) setMsg(err); else setQ("");
-    m.reload();
-  };
   const file = (label: string, path?: string) => path && <button key={label} className="linkish" onClick={() => setOpen(path)}>{label}</button>;
 
   return (
@@ -344,31 +338,6 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                     onError={setMsg} onSaved={() => { setMsg(`Saved ${notes.which}.`); m.reload(); }} />}
                 </section>) });
             }
-            const qItem = (x: Question) => (
-              <Replyable key={`${x.line}-${x.raw}`} label={`Meeting question (${x.kind})`} onReply={onReply}
-                context={`Meeting question for the ${x.kind === "advisor" ? "advisor (the advisor)" : "group"} meeting, from ${d.questions_path} line ${x.line}:\n${x.raw}`}>
-                <CheckItem path={d.questions_path} item={x} onDone={m.reload} onError={setMsg} deferTextClick={!!onReply} />
-              </Replyable>);
-            if (tab !== "actions") cards.push({ id: "questions", wide: true, label: "Questions to bring up", node: (
-              <section className="card">
-                <div className="card-head"><h2>Questions to bring up</h2></div>
-                <div className="reply">
-                  <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="A question or decision you need…" aria-label="New question"
-                    onKeyDown={(e) => { if (e.key === "Enter" && q.trim()) void addQ(); }} style={{ flex: 1 }} />
-                  <button onClick={addQ} disabled={!q.trim()}>Add</button>
-                </div>
-                {(() => {
-                  const qs = d.questions.filter((x) => x.kind === tab);
-                  const openQs = qs.filter((x) => !x.checked);
-                  return (
-                    <div>
-                      {openQs.map(qItem)}
-                      {qs.length > openQs.length && <details className="small"><summary>{qs.length - openQs.length} discussed</summary>
-                        {qs.filter((x) => x.checked).map(qItem)}</details>}
-                    </div>
-                  );
-                })()}
-              </section>) });
             const isDone = (g: ActionGroup) => g.items.length > 0 && g.items.every((i) => i.checked);
             const renderItems = (g: ActionGroup) => g.items.map((i) => (
                 <Replyable key={`${i.line}-${i.raw}`} label={`Action item ${i.id}`} onReply={onReply}
