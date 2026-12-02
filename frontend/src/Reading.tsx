@@ -248,7 +248,7 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
         {p.pdf_state === "failed" && link === null && <button className="linkish" onClick={() => setLink("")}>Give a PDF link</button>}
         <button className="tag-chip" onClick={() => set({ status: p.status === "done" ? "reading" : "done" })}>
           {p.status === "done" ? "Back to reading" : "Mark done"}</button>
-        <span className="reading-added">{p.source} · {ago(p.added)}</span>
+        <span className="reading-added" title={`Added from ${p.source}`}>added {ago(p.added)}</span>
       </div>
       {link !== null && (
         <div className="reply">

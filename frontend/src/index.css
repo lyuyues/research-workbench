@@ -357,7 +357,9 @@ table.sections .ask { padding: 2px 8px; }
 .reading-meta .err { color: var(--err); }
 .reading-meta .linkish { font-size: var(--fs-meta); }
 .reading-meta .tag-chip { padding: 0 10px; line-height: 18px; }
-.reading-added { margin-left: auto; }
+.reading-added { margin-left: auto; flex: none; }
+.reading-meta > :not(.reading-added) { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.reading-meta .tag { line-height: 16px; }
 /* Resting card = title, authors, year, venue; everything else shows on hover (space kept, so nothing jumps) */
 .reading-card .reading-meta { visibility: hidden; }
 .reading-card:hover .reading-meta, .reading-card:focus-within .reading-meta { visibility: visible; }
