@@ -462,10 +462,11 @@ class Workspace:
             abstracts = self._radar_abstracts(name.replace("-weekly.md", "-raw.json"))
             for g in out["groups"]:
                 for p in g["papers"]:
-                    p["abstract"] = abstracts.get(_title_key(p["title"]), "")
-                    p["body"] = "\n".join(p["body"]).strip()
                     doi = re.search(r"\((https://doi\.org/[^)]+)\)", p["fields"].get("DOI", ""))
                     p["doi"] = doi.group(1) if doi else None
+                    p["abstract"] = abstracts.get((p["doi"] or "").removeprefix("https://doi.org/").lower()) \
+                        or abstracts.get(_title_key(p["title"]), "")
+                    p["body"] = "\n".join(p["body"]).strip()
         notes = self.root / "literature-radar" / "reading-notes"
         out["notes"] = sorted(({"name": f.name, "path": f"literature-radar/reading-notes/{f.name}", "mtime": _mtime(f)}
                                for f in notes.glob("*.md")), key=lambda x: -(x["mtime"] or 0))[:40] \
@@ -478,7 +479,13 @@ class Workspace:
             items = json.loads((self.root / "literature-radar" / "candidates" / raw).read_text())
         except (OSError, ValueError):
             return {}
-        return {_title_key(x.get("title") or ""): x.get("abstract") or "" for x in items if isinstance(x, dict)}
+        out: dict[str, str] = {}
+        for x in items:
+            if isinstance(x, dict) and (a := " ".join((x.get("abstract") or "").split())):
+                out[_title_key(x.get("title") or "")] = a
+                if doi := (x.get("externalIds") or {}).get("DOI"):
+                    out[doi.lower()] = a
+        return out
 
     def reading_log(self) -> list[dict]:
         """reading_log/*.md — daily / weekly Zotero reading highlights (tools/zotero_reading_log.py), newest first."""

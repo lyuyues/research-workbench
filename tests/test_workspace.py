@@ -196,8 +196,8 @@ def test_literature(root):
     assert p["fields"]["Summary"] == "one-line summary"
     assert p["abstract"] == ""  # no candidates file
     (root / "literature-radar/candidates").mkdir(parents=True, exist_ok=True)
-    (root / "literature-radar/candidates/2026-11-09-raw.json").write_text(json.dumps([{"title": "Paper  A.", "abstract": "Abs A"}]))
-    assert Workspace(root).literature()["groups"][0]["papers"][0]["abstract"] == "Abs A"
+    (root / "literature-radar/candidates/2026-11-09-raw.json").write_text(json.dumps([{"title": "Paper  A.", "abstract": " Abs\n A"}, {"title": "33 Paper A", "abstract": "by doi", "externalIds": {"DOI": "10.1/ABC"}}]))
+    assert Workspace(root).literature()["groups"][0]["papers"][0]["abstract"] == "by doi"
     assert p["links"] == [{"label": "Quick summary", "path": "literature-radar/reading-notes/2026-11-09-summaries.md",
                            "anchor": "1-paper-a"}]
     assert lit["groups"][1]["papers"] == []
