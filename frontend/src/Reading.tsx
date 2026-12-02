@@ -679,17 +679,15 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
       )}
       {d && (
         <>
-          <div className="filter-row">
-            <PageTabs tabs={TABS.map(([k]) => k)} active={tab} onPick={setTab} label="Status"
-              labels={Object.fromEntries(TABS.map(([k, l]) => [k, `${l} ${filtered.filter((p) => p.status === k).length}`]))} />
-            <span className="filter-quiet">
-              {kindTags.map((t) => (
-                <button key={t} className={t === tagFilter ? "active" : ""} aria-pressed={t === tagFilter}
-                  onClick={() => setTagFilter((x) => (x === t ? null : t))}>#{t}</button>
-              ))}
-              {mine.some((p) => p.rating) && <span title="Minimum rating"><Stars value={minStars} onChange={setMinStars} /></span>}
-            </span>
-          </div>
+          <PageTabs tabs={TABS.map(([k]) => k)} active={tab} onPick={setTab} label="Status"
+            labels={Object.fromEntries(TABS.map(([k, l]) => [k, `${l} ${filtered.filter((p) => p.status === k).length}`]))} />
+          {(kindTags.length > 0 || mine.some((p) => p.rating)) && <div className="filter-quiet">
+            {kindTags.map((t) => (
+              <button key={t} className={`tag-chip${t === tagFilter ? " active" : ""}`} aria-pressed={t === tagFilter}
+                onClick={() => setTagFilter((x) => (x === t ? null : t))}>#{t}{t === tagFilter && <span aria-hidden> ×</span>}</button>
+            ))}
+            {mine.some((p) => p.rating) && <span title="Minimum rating"><Stars value={minStars} onChange={setMinStars} /></span>}
+          </div>}
           {d.papers.length > 0 && papers.length === 0 && <p className="muted small">Nothing here.</p>}
           {d.papers.length === 0 && <p className="muted">Nothing on the reading list yet. Use “Read” on a paper in Trends or Literature, add one by link, or open one from your Zotero library.</p>}
           <div className="cards">
