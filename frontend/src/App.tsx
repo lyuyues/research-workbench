@@ -226,7 +226,8 @@ function MainApp() {
           <p className="error" role="alert">{panels.message}</p>
         ) : (
           <>
-            {!immersive && <h1>{title}</h1>}
+            {/* An open paper (#/reading/<id>) shows "‹ Reading" in its own bar instead of the page title */}
+            {!immersive && !(active === "reading" && route.rest.length > 0) && <h1>{title}</h1>}
             {projects.error && PROJECT_VIEWS.includes(active) && <p className="error" role="alert">projects.yaml: {projects.error}</p>}
             {tabs.length > 1 && <PageTabs tabs={tabs.map((t) => t.id)} active={active} onPick={(id) => navigate(id)} label="Project view"
               labels={Object.fromEntries(tabs.map((t) => [t.id, t.id === "projects" ? "Overview" : t.title]))} />}

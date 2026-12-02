@@ -379,6 +379,8 @@ table.sections .ask { padding: 2px 8px; }
   box-shadow: 0 2px 12px rgb(0 0 0 / .12); transform: translateY(-110%); transition: transform .2s ease; }
 .reader.full.bar-on .reader-bar { transform: none; }
 .reader-exit { font-weight: 600; }
+.back-link { all: unset; cursor: pointer; color: var(--muted); font-size: var(--fs-body); white-space: nowrap; }
+.back-link:hover { color: var(--accent); }
 .reader-peek { position: fixed; top: 0; left: 0; right: 0; height: 10px; z-index: 51; }
 /* Phones/tablets: a taller tap target with a visible grabber, and the stacked side panel stays reachable */
 @media (pointer: coarse) {

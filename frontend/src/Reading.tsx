@@ -469,8 +469,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
         onFocus={() => { if (full) setBar(true); }}>
         {/* In full screen "Exit" sits at the far left, away from Chrome's own exit (×) that drops in at the top centre. */}
         {full && <button className="reader-exit" onClick={() => void exitFull()} title="Exit full screen (Esc)">✕ Exit full screen</button>}
-        <button onClick={() => { void exitFull().then(onBack); }}>← Reading list</button>
-        <button onClick={() => setToc(!toc)} aria-pressed={toc} title={toc ? "Hide the contents" : "Show the contents"}>☰ Contents</button>
+        {!full && <button className="back-link" onClick={() => { void exitFull().then(onBack); }}>‹ Reading</button>}
         <b className="reader-title" title={p.title}>{p.title}</b>
         <Stars value={p.rating ?? 0} onChange={async (n) => { const e = await postJson(`/api/reading/paper/${p.id}`, { rating: n }); if (e) onError(e); d.reload(); }} />
         <button onClick={() => setZoom((z) => clampZoom(z - 0.15))} aria-label="Zoom out">−</button>
@@ -481,8 +480,6 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
         <button className="quick" onClick={() => onPrompt(READ_PROMPTS.save(p))}>Save discussion → notes</button>
         <PaperAudio id={id} hasPdf={p.pdf_state === "ok"} />
         {p.url && <a className="small" href={p.url} target="_blank" rel="noreferrer">source</a>}
-        <button onClick={() => setSide((x) => !x)} aria-pressed={side} title={side ? "Hide the highlights / notes panel" : "Show the highlights / notes panel"}>
-          {side ? "Hide panel »" : "« Show panel"}</button>
         {!full && <FullscreenButton full={false} onClick={enterFull} />}
       </div>
       <div className="reader-body" ref={bodyRef} style={{ "--side-w": `${sideW}px` } as React.CSSProperties}>
