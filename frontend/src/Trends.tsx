@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Notice, Toolbar, ago, postJson, useJson } from "./common";
+import { Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import type { PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { Replyable, SortableCards, resetCardOrder } from "./Cards";
@@ -147,18 +147,18 @@ export function Trends({ onAsk, onPrompt, onReply }: PanelProps) {
 
   return (
     <div className="trends">
+      <PageTabs tabs={["Feed", "Saved", "Settings"] as const} active={settings ? "Settings" : showSaved ? "Saved" : "Feed"} label="View"
+        labels={{ Saved: `★ Saved ${saved?.length ?? 0}` }}
+        onPick={(t) => { setSettings(t === "Settings"); setShowSaved(t === "Saved"); }} />
       <Toolbar reload={v.reload} actions={ACTIONS} onPrompt={onPrompt} updated={d?.generated ? ago(d.generated) : undefined}>
         {d && d.days.length > 0 && (
           <select aria-label="Day" value={d.day ?? ""} onChange={(e) => setDay(e.target.value)}>
             {d.days.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         )}
-        <button className={showSaved ? "active" : ""} aria-pressed={showSaved} onClick={() => setShowSaved((x) => !x)}>
-          ★ Saved {saved?.length ?? 0}</button>
         <button onClick={fetchNow}>Fetch now</button>
         <button className="linkish small" title="Put the items back in their default order (relevance, then newest)" onClick={() => {
           resetCardOrder(showSaved ? "cardOrder:trends:saved" : `cardOrder:trends:${d?.day}`); setLayout((n) => n + 1); }}>Reset order</button>
-        <button className={settings ? "active" : ""} onClick={() => setSettings((s) => !s)}>{settings ? "Close settings" : "Topics & sources"}</button>
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {v.error && <p className="error">{v.error}</p>}

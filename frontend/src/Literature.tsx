@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { CheckItem, FileView, Inline, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
+import { CheckItem, FileView, Inline, PageTabs, Markdown, Notice, Toolbar, postJson, useJson, when } from "./common";
 import type { Check, PanelProps } from "./common";
 import { addToReading } from "./Reading";
 import { useSubRoute } from "./route";
@@ -133,12 +133,8 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="literature">
-      {/* LitRadar is a page tab of Reading, so its own views are filter pills (level 3) */}
+      <PageTabs tabs={VIEWS} active={view} onPick={(v) => { setView(v); setOpen(null); }} label="View" />
       <Toolbar reload={lit.reload} actions={ACTIONS} onPrompt={onPrompt}>
-        <span className="subnav sub2" role="tablist" aria-label="View">
-          {VIEWS.map((v) => <button key={v} role="tab" aria-selected={v === view} className={v === view ? "active" : ""}
-            onClick={() => { setView(v); setOpen(null); }}>{v}</button>)}
-        </span>
         {d && view === "Radar" && !open && <>
           <select value={d.digest ?? ""} onChange={(e) => setDigest(e.target.value)} aria-label="Week">
             {d.digests.map((n) => <option key={n} value={n}>{n.replace("-weekly.md", "")}</option>)}

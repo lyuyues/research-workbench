@@ -43,13 +43,13 @@ action per page stay buttons.
 - Space: `--sp-1` 4 · `--sp-2` 8 · `--sp-3` 16 · `--sp-4` 24 · `--sp-5` 32.
 - Shape: one hairline `1px solid var(--line)`; radius `--r` 6px (controls, cards), `--r-pill` (pills).
 
-## Navigation: three levels, three looks
-1. **Sidebar** — places. Each group is one item (Today, Research, Meetings, Reading, Internships, System). Research
-   lists its projects (objects); every other group opens the page it holds that was used last.
-2. **Page title + page tabs** — the pages of one place, side by side: the group's name as the title, its panels as
-   underlined tabs (Reading → LitRadar · Trends · Papers · Books · Audiobooks · Brain; a project → Overview · Story ·
-   Writing · Study data). The same for every place; nothing at this level lives in the sidebar.
-3. **Filter pills** — what a page shows (a page's own views, kinds, statuses, a child). Small pills, one row per level.
+## Navigation: levels and their looks
+1. **Sidebar, level 1 — places**: groups (Today, Research, Meetings, Reading, Internships, System).
+2. **Sidebar, level 2 — pages**: a group expands to its pages (Reading → LitRadar · Trends · Papers · Books ·
+   Audiobooks · Brain; Research → All projects · each project · Ideas).
+3. **Page title + page tabs (underlined) — a page's own views**: LitRadar → Radar · Reading notes · Settings;
+   a project → Overview · Story · Writing · Study data.
+4. **Filter pills — what a view shows**: kinds, statuses, a child, a week. One row per level.
 
 ## Page skeleton
 Sidebar → page title → page tabs → **toolbar** (primary action · filter pills · … · updated · ↻) → content.

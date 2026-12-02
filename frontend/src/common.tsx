@@ -357,6 +357,31 @@ export const hm = (min: number) => {
 };
 
 /** Toolbar with Refresh and the panel's quick actions (CLAUDE.md shortcuts → agent input). */
+/** Asking the agent about an object needs no button: select any text in the object (card, row, list item) and drag it
+ *  onto the agent column. AskContext sits invisibly in the object and tells the drop what the object is — its full
+ *  context — so the agent gets that plus the selected text. */
+export const CTX_TYPE = "application/x-rp-context";
+const asked = new WeakMap<Element, () => { label: string; text: string }>();
+
+export function AskContext({ label, text }: { label: string; text: () => string }) {
+  const ref = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    const at = ref.current?.parentElement;
+    const host = at?.closest(".card, tr, li, article, details, .tl-item") ?? at;
+    if (host) asked.set(host, () => ({ label, text: text() }));
+  });
+  return <span ref={ref} hidden />;
+}
+
+/** The context of the object a node sits in (nearest AskContext host), or null. */
+export function contextOf(node: Node | null): { label: string; text: string } | null {
+  for (let el = node instanceof Element ? node : node?.parentElement ?? null; el; el = el.parentElement) {
+    const f = asked.get(el);
+    if (f) return f();
+  }
+  return null;
+}
+
 /** A panel's or a project's views: one row of underlined page tabs (one level above a view's filter pills). */
 export function PageTabs<T extends string>({ tabs, active, onPick, label, labels }: {
   tabs: readonly T[]; active: T; onPick: (t: T) => void; label: string; labels?: Partial<Record<T, string>>;

@@ -148,7 +148,7 @@ describe("Trends", () => {
     fireEvent.click(screen.getByRole("tab", { name: "All 2" }));
     fireEvent.click(screen.getByRole("button", { name: "VR" }));
     expect(titles()).toEqual(["Sleep AR app raises money"]);
-    fireEvent.click(screen.getByRole("button", { name: "Topics & sources" }));
+    fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
     fireEvent.change(screen.getByLabelText("Keywords for VR"), { target: { value: "sleep, sleepy\nVR" } });
     fireEvent.click(screen.getByRole("button", { name: "Save settings" }));
     await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/trends/config")).toBe(true));
@@ -254,8 +254,8 @@ describe("Trends save for later", () => {
     expect(await screen.findByText("Relevant")).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Save for later" }));
     expect(await screen.findByRole("button", { name: "Saved — tap to remove" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: /★ Saved 1/ })).toBeTruthy();
-    fireEvent.click(screen.getByRole("button", { name: /★ Saved 1/ }));
+    expect(screen.getByRole("tab", { name: /★ Saved 1/ })).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: /★ Saved 1/ }));
     expect(await screen.findByText(/from 2026-11-10/)).toBeTruthy();
     fireEvent.click(screen.getByRole("button", { name: "Saved — tap to remove" }));
     expect(await screen.findByText(/Nothing saved yet/)).toBeTruthy();

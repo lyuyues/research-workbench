@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useJson } from "./common";
+import { PageTabs, useJson } from "./common";
 import { MyBooks } from "./MyBooks";
 
 import { mmss, useAudio } from "./AudioDock";
@@ -56,10 +56,7 @@ export function Audiobooks() {
   const groups = (["books", "research"] as const).map((f) => ({ feed: f, books: data.books.filter((b) => b.feed === f) }));
   return (
     <div className="audiobooks">
-      <div className="subnav sub2 ab-tabs" role="tablist" aria-label="Audiobooks">
-        <button role="tab" aria-selected={tab === "listen"} className={tab === "listen" ? "active" : ""} onClick={() => setTab("listen")}>Listen</button>
-        <button role="tab" aria-selected={tab === "books"} className={tab === "books" ? "active" : ""} onClick={() => setTab("books")}>My books</button>
-      </div>
+      <PageTabs tabs={["listen", "books"] as const} active={tab} onPick={setTab} label="Audiobooks" labels={{ listen: "Listen", books: "My books" }} />
       {tab === "books" ? <MyBooks onListen={listenTo} /> : <>
       <div className="toolbar">
         <span className="muted small">

@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { NavTree, tabGroupOf } from "./Nav";
+import { NavTree } from "./Nav";
 import type { Badge } from "./Nav";
 import { Books } from "./Books";
 import { AgentChat } from "./AgentChat";
@@ -188,11 +188,10 @@ function MainApp() {
 
   const list = panels.status === "ok" ? panels.panels : [];
   const current = list.find((p) => p.id === active) ?? (readOnly ? list[0] : undefined);
-  const title = project ?? (tabGroupOf(current?.id) && !mobile ? tabGroupOf(current?.id)!.title : current?.title) ?? "";
+  const title = project ?? current?.title ?? "";
   useEffect(() => { document.title = title ? `${title} · Research` : "Research"; }, [title]);
-  // Page tabs: a project's views, or the panels of the sidebar group this panel is in (title = the group's name).
-  const tabGroup = project ? undefined : tabGroupOf(current?.id);
-  const tabs = (project ? PROJECT_VIEWS : tabGroup?.panels ?? []).map((id) => list.find((p) => p.id === id)).filter((p): p is Panel => !!p);
+  // Page tabs (level 3): a project's views. A panel with views of its own draws its PageTabs itself.
+  const tabs = project ? PROJECT_VIEWS.map((id) => list.find((p) => p.id === id)).filter((p): p is Panel => !!p) : [];
 
   return (
     <AudioProvider>
@@ -219,9 +218,8 @@ function MainApp() {
           <>
             {!immersive && <h1>{title}</h1>}
             {projects.error && PROJECT_VIEWS.includes(active) && <p className="error" role="alert">projects.yaml: {projects.error}</p>}
-            {tabs.length > 1 && !mobile && <PageTabs tabs={tabs.map((t) => t.id)} active={active} onPick={(id) => navigate(id)}
-              label={project ? "Project view" : tabGroup!.title}
-              labels={Object.fromEntries(tabs.map((t) => [t.id, t.id === "projects" ? "Overview" : tabGroup?.labels?.[t.id] ?? t.title]))} />}
+            {tabs.length > 1 && <PageTabs tabs={tabs.map((t) => t.id)} active={active} onPick={(id) => navigate(id)} label="Project view"
+              labels={Object.fromEntries(tabs.map((t) => [t.id, t.id === "projects" ? "Overview" : t.title]))} />}
             {viewer && (
               <div className="viewer">
                 <FileView path={viewer.path} anchor={viewer.anchor} onClose={() => setViewer(null)} />
