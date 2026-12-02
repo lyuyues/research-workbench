@@ -1,7 +1,8 @@
 /* Outline drawer for /reports/*.html (injected by the backend for every viewer).
  * One arrow tab on the left edge (› show, ‹ hide — like the platform's agent edge); the drawer lists the page's
  * h2–h4 headings, rebuilt each time it opens (headings can change, e.g. language switch). Click = jump there.
- * Open/closed is remembered. Pages with fewer than two headings get no tab. */
+ * Open/closed is remembered. Only for pages with several headings that run longer than two screens (first-level
+ * platform pages have the sidebar on the left and fold their sections instead). */
 (function () {
   "use strict";
   var KEY = "report-outline:open";
@@ -11,18 +12,18 @@
       return h.textContent.trim() && !h.closest("template,#ro-drawer") && h.offsetParent !== null;
     });
   };
-  if (heads().length < 2) return;
+  if (heads().length < 3 || document.documentElement.scrollHeight < 2 * innerHeight) return;
 
   var css = document.createElement("style");
   css.textContent = [
     "#ro-tab{position:fixed;top:50%;left:0;margin-top:-28px;width:16px;height:56px;padding:0;z-index:60;cursor:pointer;",
-    "  border:1px solid #e3e6eb;border-left:0;border-radius:0 6px 6px 0;background:#f1f3f6;color:#6b7280;font:14px/1 system-ui,sans-serif;transition:left .2s}",
+    "  border:1px solid #c9ced6;border-left:0;border-radius:0 6px 6px 0;background:#eef1f5;color:#4b5563;font:14px/1 system-ui,sans-serif;transition:left .2s}",
     "#ro-tab:hover{background:#2f5bd3;border-color:#2f5bd3;color:#fff}",
     "#ro-drawer{position:fixed;top:0;bottom:0;left:0;width:" + W + "px;z-index:59;overflow-y:auto;box-sizing:border-box;padding:16px 10px 16px 14px;",
     "  background:#fff;border-right:1px solid #e3e6eb;box-shadow:4px 0 16px rgba(0,0,0,.08);transform:translateX(-100%);transition:transform .2s;",
     "  font:13px/1.35 Inter,system-ui,sans-serif}",
     "body.ro-open #ro-drawer{transform:none}body.ro-open #ro-tab{left:" + W + "px}",
-    "#ro-drawer a{display:block;padding:4px 6px;border-radius:6px;color:#1f2430;text-decoration:none}",
+    "#ro-drawer a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 6px;border-radius:6px;color:#1f2430;text-decoration:none}",
     "#ro-drawer a:hover{background:#f1f3f6}#ro-drawer a.on{color:#2f5bd3;font-weight:600}",
     "#ro-drawer a.l3{padding-left:18px;color:#4b5563}#ro-drawer a.l4{padding-left:30px;color:#6b7280}",
     "@media (prefers-color-scheme: dark){#ro-tab{background:#1c2029;border-color:#262c36;color:#8b93a1}",
@@ -43,7 +44,7 @@
     heads().forEach(function (h, i) {
       if (!h.id) h.id = "ro-" + i;
       var a = document.createElement("a");
-      a.href = "#" + h.id; a.textContent = h.textContent.trim(); a.className = "l" + h.tagName[1];
+      a.href = "#" + h.id; a.textContent = a.title = h.textContent.trim(); a.className = "l" + h.tagName[1];
       a.addEventListener("click", function (e) { e.preventDefault(); h.scrollIntoView({ behavior: "smooth", block: "start" }); });
       drawer.appendChild(a); links.push([a, h]);
     });
