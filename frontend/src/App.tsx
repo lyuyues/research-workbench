@@ -24,7 +24,7 @@ import { LivePdf } from "./LivePdf";
 import { Splitter, useColumnWidths } from "./Splitter";
 import { MusicPlayer } from "./MusicPlayer";
 import { AudioDock, AudioProvider } from "./AudioDock";
-import { navigate, useRoute } from "./route";
+import { PROJECT_VIEWS, navigate, useRoute } from "./route";
 
 interface Panel { id: string; title: string; phase: number; ready?: boolean }
 
@@ -79,6 +79,16 @@ function MainApp() {
   // The address says where we are (#/<panel>/…), so Back/Forward and reload work.
   const route = useRoute();
   const active = route.panel || "today";
+  // Projects from projects.yaml (owner only; viewers see everything unscoped). Project views without a project in
+  // the address (old links, #/story) go to the last project used.
+  const [projects, setProjects] = useState<{ names: string[]; error: string | null }>({ names: [], error: null });
+  const project = route.project;
+  useEffect(() => {
+    if (project) { try { localStorage.setItem("project", project); } catch { /* private mode */ } return; }
+    if (active === "projects" || !PROJECT_VIEWS.includes(active) || !projects.names.length) return;
+    let last = ""; try { last = localStorage.getItem("project") ?? ""; } catch { /* private mode */ }
+    navigate(active, route.rest, true, projects.names.includes(last) ? last : projects.names[0]);
+  }, [project, active, route.rest, projects.names]);
   useEffect(() => {
     if (readOnly || !me) return;
     let stop = false;
@@ -94,7 +104,6 @@ function MainApp() {
     const t = window.setInterval(() => void load(), 5 * 60_000);
     return () => { stop = true; window.clearInterval(t); };
   }, [active, readOnly, me]);
-  const go = (panel: string) => navigate(panel);
   const [drawer, setDrawer] = useState(false);
   const [attachment, setAttachment] = useState<Attachment | null>(null);
   const ask = (label: string, text: string) => { setAttachment({ label, text }); setDrawer(true); };
@@ -143,6 +152,10 @@ function MainApp() {
   }, []);
 
   useEffect(() => {
+    fetch("/api/project-list").then((r) => (r.ok ? r.json() : null))
+      .then((j: { projects: { name: string }[]; error: string | null } | null) => {
+        if (j) setProjects({ names: j.projects.map((p) => p.name), error: j.error });
+      }).catch(() => undefined);
     fetch("/api/me")
       .then((r) => (r.ok ? r.json() : null))
       .then((m: unknown) => setMe(m && typeof m === "object" && !Array.isArray(m) ? m as { email: string | null; role: string } : null))
@@ -170,7 +183,9 @@ function MainApp() {
 
   const list = panels.status === "ok" ? panels.panels : [];
   const current = list.find((p) => p.id === active) ?? (readOnly ? list[0] : undefined);
-  useEffect(() => { document.title = current ? `${current.title} · Research` : "Research"; }, [current]);
+  const title = project ?? current?.title ?? "";
+  useEffect(() => { document.title = title ? `${title} · Research` : "Research"; }, [title]);
+  const tabs = project ? PROJECT_VIEWS.map((id) => list.find((p) => p.id === id)).filter((p): p is Panel => !!p) : [];
 
   return (
     <AudioProvider>
@@ -180,8 +195,9 @@ function MainApp() {
       {!mobile && !immersive && !readOnly && <Splitter side="agent" widths={widths} onChange={setWidths} />}
       <nav className="nav">
         <div className="brand">Research</div>
-        <NavTree panels={list} current={current?.id} flat={mobile} badges={badges}
-          onGo={(id) => { pushedViewer.current = false; go(id); }} />
+        <NavTree panels={list} current={current?.id} flat={mobile} badges={badges} projects={projects.names} project={project}
+          onGo={(id) => { pushedViewer.current = false; navigate(id, [], false, null); }}
+          onProject={(name) => { pushedViewer.current = false; navigate(PROJECT_VIEWS.find((v) => list.some((p) => p.id === v)) ?? "projects", [], false, name); }} />
         {!readOnly && me && <MusicPlayer />}
         {readOnly && <p className="muted viewer-note">Read-only view shared by the user{me?.email ? ` · signed in as ${me.email}` : ""}</p>}
       </nav>
@@ -190,16 +206,25 @@ function MainApp() {
           <p className="error" role="alert">{panels.message}</p>
         ) : (
           <>
-            {!immersive && <h1>{current?.title ?? ""}</h1>}
+            {!immersive && <h1>{title}</h1>}
+            {projects.error && PROJECT_VIEWS.includes(active) && <p className="error" role="alert">projects.yaml: {projects.error}</p>}
+            {tabs.length > 0 && (
+              <div className="subnav" role="tablist" aria-label="Project view">
+                {tabs.map((t) => (
+                  <button key={t.id} role="tab" aria-selected={t.id === active} className={t.id === active ? "active" : ""}
+                    onClick={() => navigate(t.id)}>{t.id === "projects" ? "Overview" : t.title}</button>
+                ))}
+              </div>
+            )}
             {viewer && (
               <div className="viewer">
                 <FileView path={viewer.path} anchor={viewer.anchor} onClose={() => setViewer(null)} />
               </div>
             )}
             {viewer ? null
-              : current?.id === "story" ? <Story onAsk={ask} onPrompt={prompt} />
+              : current?.id === "story" ? <Story project={project ?? ""} onAsk={ask} onPrompt={prompt} />
               : current?.id === "today" ? <Today onAsk={ask} onPrompt={prompt} onReply={reply} onRun={run} />
-              : current?.id === "projects" ? <Projects onAsk={ask} onPrompt={prompt} />
+              : current?.id === "projects" ? <Projects project={project} onAsk={ask} onPrompt={prompt} />
               : current?.id === "ideas" ? <Ideas onAsk={ask} onPrompt={prompt} />
               : current?.id === "literature" ? <Literature onAsk={ask} onPrompt={prompt} />
               : current?.id === "trends" ? <Trends onAsk={ask} onPrompt={prompt} onReply={reply} />
@@ -208,7 +233,7 @@ function MainApp() {
               : current?.id === "audiobooks" ? <Audiobooks />
               : current?.id === "brain" ? <Brain />
               : current?.id === "annotations" ? <Annotations onAsk={ask} onPrompt={prompt} />
-              : current?.id === "writing" ? <Writing onAsk={ask} onPrompt={prompt} readOnly={readOnly} />
+              : current?.id === "writing" ? <Writing project={project} onAsk={ask} onPrompt={prompt} readOnly={readOnly} />
               : current?.id === "meetings" ? <Meetings onAsk={ask} onPrompt={prompt} onReply={reply} />
               : current?.id === "weekly" ? <Weekly onAsk={ask} onPrompt={prompt} />
               : current?.id === "log" ? <SystemLog />

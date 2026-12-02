@@ -10,7 +10,7 @@ const ACTIONS: [string, string][] = [["Next writing step", "Look at the paper dr
 const LABEL: Record<string, string> = { empty: "Empty", stub: "Stub", draft: "Draft", written: "Written" };
 const days = (ms: number) => { const d = Math.floor((Date.now() - ms) / 86_400_000); return d < 1 ? "today" : `${d}d`; };
 
-export function Writing({ onAsk, onPrompt, readOnly = false }: PanelProps & { readOnly?: boolean }) {
+export function Writing({ project, onAsk, onPrompt, readOnly = false }: PanelProps & { project?: string; readOnly?: boolean }) {
   const { data, error, reload } = useJson<{ papers: Paper[] }>("/api/writing");
   const [open, setOpen] = useState<string | null>(null);
   const [pub, setPub] = useState<string | null>(null);
@@ -22,9 +22,10 @@ export function Writing({ onAsk, onPrompt, readOnly = false }: PanelProps & { re
       {error && <p className="error">{error}</p>}
       {pub && <Publish project={pub} onClose={() => { setPub(null); reload(); }} />}
       {open && !pub && <FileView path={open} onClose={() => setOpen(null)} />}
+      {data && !open && !pub && project && !data.papers.some((p) => p.name === project) && <p className="muted">No paper draft for {project} yet.</p>}
       {data && !open && !pub && (
         <div className="cards one">
-          {data.papers.map((p) => {
+          {data.papers.filter((p) => !project || p.name === project).map((p) => {
             const recent = [...p.sections].sort((a, b) => b.mtime - a.mtime)[0];
             return (
               <section key={p.name} className="card">

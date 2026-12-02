@@ -21,13 +21,15 @@ const REFRESH: [string, string] = ["Refresh project timelines (a few min)",
 
 const stale = (d?: string) => !!d && (Date.now() - new Date(d).getTime()) / 86_400_000 > 7;
 
-export function Projects({ onAsk, onPrompt }: PanelProps) {
+/** All projects, or one project's Overview (`project` set): only its dashboard row, timeline and task group. */
+export function Projects({ project, onAsk, onPrompt }: PanelProps & { project?: string }) {
   const tasks = useJson<Tasks>("/api/tasks");
   const pf = useJson<Portfolio>("/api/portfolio");
   const links = useJson<Record<string, Record<string, string>>>("/api/project-links").data;
   const [msg, setMsg] = useState<string | null>(null);
   const [showDone, setShowDone] = useState(false);
   const t = tasks.data, p = pf.data;
+  const mine = (name: string) => !project || name.trim() === project || name.startsWith(`${project} `);
 
   return (
     <div className="projects">
@@ -44,7 +46,7 @@ export function Projects({ onAsk, onPrompt }: PanelProps) {
             <span className="muted small">updated {t.updated ?? "?"} · synced {ago(t.mtime)}</span></div>
           <div className="table-wrap"><table>
             <thead><tr>{t.dashboard.header.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-            <tbody>{t.dashboard.rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Inline text={c} base="research_tasks.md" />{j === 0 && <ProjectLinksInline all={links} name={c} />}</td>)}</tr>)}</tbody>
+            <tbody>{t.dashboard.rows.filter((r) => mine(r[0])).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Inline text={c} base="research_tasks.md" />{j === 0 && <ProjectLinksInline all={links} name={c} />}</td>)}</tr>)}</tbody>
           </table></div>
         </section>
       )}
@@ -54,7 +56,7 @@ export function Projects({ onAsk, onPrompt }: PanelProps) {
           <h2 className="section-title">Timeline <span className="muted small">tracker snapshot {p.generated_at ?? "?"}
             {stale(p.generated_at) && " — out of date, click “Refresh project timelines” above"}</span></h2>
           <div className="cards">
-            {Object.entries(p.timelines).map(([name, tl]) => (
+            {Object.entries(p.timelines).filter(([name]) => mine(name)).map(([name, tl]) => (
               <section key={name} className="card">
                 <div className="card-head"><h2>{name}</h2><ProjectLinksInline all={links} name={name} />
                   <button className="ask" onClick={() => onAsk(`${name} timeline`, JSON.stringify(tl, null, 1).slice(0, 6000))}>Ask agent</button></div>
@@ -75,7 +77,7 @@ export function Projects({ onAsk, onPrompt }: PanelProps) {
               </section>
             ))}
           </div>
-          {(p.issues?.length ?? 0) > 0 && (
+          {!project && (p.issues?.length ?? 0) > 0 && (
             <details className="card"><summary><b>Cross-project issues ({p.issues!.length})</b> <span className="muted small">from the {p.generated_at} snapshot</span></summary>
               <ul>{p.issues!.map((i, k) => <li key={k}><b>[{i.severity}]</b> {i.title}<div className="small muted">{i.suggestion ?? i.detail}</div></li>)}</ul>
             </details>
@@ -83,7 +85,7 @@ export function Projects({ onAsk, onPrompt }: PanelProps) {
         </>
       )}
 
-      {t?.groups.map((g) => (
+      {t?.groups.filter((g) => mine(g.title)).map((g) => (
         <section key={g.line}>
           <h2 className="section-title">{g.title}</h2>
           <div className="cards">
@@ -106,7 +108,7 @@ export function Projects({ onAsk, onPrompt }: PanelProps) {
         </section>
       ))}
 
-      {t && t.log.length > 0 && (
+      {!project && t && t.log.length > 0 && (
         <>
           <h2 className="section-title">Progress log</h2>
           {t.log.map((e, i) => (

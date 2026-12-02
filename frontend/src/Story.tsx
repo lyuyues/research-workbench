@@ -148,20 +148,7 @@ type FsEl = HTMLElement & { webkitRequestFullscreen?: () => Promise<void> | void
 
 type Drag = { ids: string[]; start: Record<string, { x: number; y: number }>; px: number; py: number; moved: boolean; resize?: boolean };
 
-export function Story({ onAsk, onPrompt }: PanelProps) {
-  // projects come from projects.yaml (GET /api/project-list)
-  const [projects, setProjects] = useState<string[] | null>(null);
-  const [projectsError, setProjectsError] = useState<string | null>(null);
-  const [project, setProject] = useState<string>(() => {
-    try { return localStorage.getItem("story:project") ?? ""; } catch { return ""; }
-  });
-  useEffect(() => {
-    fetch("/api/project-list").then((r) => r.json()).then((j: { projects: { name: string }[]; error: string | null }) => {
-      const names = j.projects.map((p) => p.name);
-      setProjects(names); setProjectsError(j.error);
-      setProject((cur) => (names.includes(cur) ? cur : names[0] ?? ""));
-    }).catch((e) => setProjectsError(String(e)));
-  }, []);
+export function Story({ project, onAsk, onPrompt }: PanelProps & { project: string }) {
   const [canvas, setCanvas] = useState<Canvas | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sel, setSel] = useState<string | null>(null);
@@ -205,7 +192,6 @@ export function Story({ onAsk, onPrompt }: PanelProps) {
     } catch (e) { setError(`Could not load the canvas (${e instanceof Error ? e.message : String(e)})`); }
   }, [project]);
   useEffect(() => { setCanvas(null); setSel(null); setEditing(null); load(); }, [load]);
-  useEffect(() => { if (project) try { localStorage.setItem("story:project", project); } catch { /* private mode */ } }, [project]);
 
   const save = useCallback(async (items: Item[], record = true) => {
     const c = live.current; if (!c) return;
@@ -527,11 +513,6 @@ export function Story({ onAsk, onPrompt }: PanelProps) {
   return (
     <div ref={root} className={`story${full ? " full" : ""}${full && withAgent ? " with-agent" : ""}`}>
       <div className="toolbar story-bar">
-        <span className="seg" role="tablist" aria-label="Project">
-          {(projects ?? []).map((p) => (
-            <button key={p} role="tab" aria-selected={project === p} className={project === p ? "on" : ""} onClick={() => setProject(p)}>{p}</button>
-          ))}
-        </span>
         <button onClick={() => add("card", "support", NEW_EVIDENCE)}>+ Evidence</button>
         <button onClick={() => add("card", "gap", "⚠ Gap: ")}>+ Gap</button>
         <button onClick={() => add("card", "reviewer", "❓ Reviewer: ")}>+ Reviewer Q</button>
@@ -570,8 +551,7 @@ export function Story({ onAsk, onPrompt }: PanelProps) {
       )}
 
       {error && <p className="error" role="alert">{error}</p>}
-      {projectsError && <p className="error" role="alert">projects.yaml: {projectsError}</p>}
-      {projects && projects.length === 0 && !projectsError && (
+      {!project && (
         <p className="muted">No projects yet. Add them to <code>projects.yaml</code> in your Research folder, or ask the agent
           “set up my workspace”.</p>
       )}

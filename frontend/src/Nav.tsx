@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { PROJECT_VIEWS } from "./route";
 
 interface P { id: string; title: string }
 
@@ -6,16 +7,18 @@ interface P { id: string; title: string }
  *  listed at the top level after the groups; a group with one visible panel shows as that panel. */
 export const NAV_GROUPS: { id: string; title: string; panels: string[]; labels?: Record<string, string> }[] = [
   { id: "g-today", title: "Today", panels: ["today"] },
-  { id: "g-projects", title: "Projects", panels: ["projects", "ideas", "writing"], labels: { projects: "Overview" } },
+  // Projects lists the projects themselves (each opens with Overview · Story · Writing · Study data tabs).
+  { id: "g-projects", title: "Projects", panels: ["projects"] },
+  { id: "g-ideas", title: "Ideas", panels: ["ideas"] },
   { id: "g-meetings", title: "Meetings", panels: ["meetings", "weekly"] },
-  { id: "g-story", title: "Story canvas", panels: ["story"] },
   { id: "g-reading", title: "Reading", panels: ["literature", "trends", "reading", "books", "audiobooks", "brain"], labels: { reading: "Papers" } },
   { id: "g-system", title: "System", panels: ["automation", "log"] },
 ];
 
 const KEY = "nav:open";
-/** Panels reachable by URL but not listed (Annotations now lives in Today as "Questions for you"). */
-const HIDDEN = new Set(["annotations"]);
+/** Panels reachable by URL but not listed: Annotations lives in Today ("Questions for you"); the project views are
+ *  tabs inside a project. */
+const HIDDEN = new Set(["annotations", ...PROJECT_VIEWS.filter((v) => v !== "projects")]);
 const load = (): string[] => {
   try { const v = JSON.parse(localStorage.getItem(KEY) ?? "[]"); return Array.isArray(v) ? v : []; } catch { return []; }
 };
@@ -27,31 +30,38 @@ function Dot({ b }: { b?: Badge }) {
   return <span className={`nav-badge${b.alert ? " alert" : ""}`} title={b.title} aria-label={b.title}>{b.count > 1 ? b.count : ""}</span>;
 }
 
-export function NavTree({ panels, current, onGo, flat = false, badges = {} }: { panels: P[]; current: string | undefined;
-  onGo: (id: string) => void; flat?: boolean; badges?: Record<string, Badge> }) {
+export function NavTree({ panels, current, onGo, flat = false, badges = {}, projects = [], project, onProject }: {
+  panels: P[]; current: string | undefined; onGo: (id: string) => void; flat?: boolean; badges?: Record<string, Badge>;
+  projects?: string[]; project?: string; onProject?: (name: string) => void }) {
   const [open, setOpen] = useState<string[]>(load);
   panels = panels.filter((p) => !HIDDEN.has(p.id));
   const byId = new Map(panels.map((p) => [p.id, p]));
   const grouped = new Set(NAV_GROUPS.flatMap((g) => g.panels));
-  const item = (p: P, label?: string, child = false) => (
-    <button key={p.id} className={`${p.id === current ? "active" : ""}${child ? " nav-child" : ""}`}
-      aria-current={p.id === current ? "page" : undefined} onClick={() => onGo(p.id)}>{label ?? p.title}<Dot b={badges[p.id]} /></button>
+  const item = (p: P, label?: string, child = false) => {
+    const on = p.id === current && !project;
+    return <button key={p.id} className={`${on ? "active" : ""}${child ? " nav-child" : ""}`}
+      aria-current={on ? "page" : undefined} onClick={() => onGo(p.id)}>{label ?? p.title}<Dot b={badges[p.id]} /></button>;
+  };
+  const projectItem = (name: string) => (
+    <button key={`p-${name}`} className={`nav-child${name === project ? " active" : ""}`}
+      aria-current={name === project ? "page" : undefined} onClick={() => onProject?.(name)}>{name}</button>
   );
   const save = (n: string[]) => { try { localStorage.setItem(KEY, JSON.stringify(n)); } catch { /* private mode */ } };
   const toggle = (id: string) => setOpen((o) => { const n = o.includes(id) ? o.filter((x) => x !== id) : [...o, id]; save(n); return n; });
   // Going to a panel (link, Back, a shortcut) opens its group, like Zotero revealing the selected item.
   useEffect(() => {
-    const g = NAV_GROUPS.find((x) => x.panels.length > 1 && current && x.panels.includes(current));
+    const g = project ? NAV_GROUPS[1] : NAV_GROUPS.find((x) => x.panels.length > 1 && current && x.panels.includes(current));
     if (g) setOpen((o) => { if (o.includes(g.id)) return o; const n = [...o, g.id]; save(n); return n; });
-  }, [current]);
-  if (flat) return <>{panels.map((p) => item(p))}</>;  // phone: one horizontal row, as before
+  }, [current, project]);
+  if (flat) return <>{panels.map((p) => item(p))}{projects.map(projectItem)}</>;  // phone: one horizontal row
   return (
     <>
       {NAV_GROUPS.map((g) => {
         const kids = g.panels.map((id) => byId.get(id)).filter((p): p is P => !!p);
-        if (kids.length === 0) return null;
-        if (kids.length === 1) return item(kids[0], g.panels.length === 1 ? g.title : undefined);  // e.g. viewers
-        const hasCurrent = kids.some((p) => p.id === current);
+        const withProjects = g.id === "g-projects" && projects.length > 0;
+        if (kids.length === 0 && !withProjects) return null;
+        if (kids.length === 1 && !withProjects) return item(kids[0], g.panels.length === 1 ? g.title : undefined);  // e.g. viewers
+        const hasCurrent = kids.some((p) => p.id === current) || (withProjects && !!project);
         const isOpen = open.includes(g.id);
         return (
           <div key={g.id} className="nav-group">
@@ -64,7 +74,8 @@ export function NavTree({ panels, current, onGo, flat = false, badges = {} }: { 
                   alert: bs.some((x) => x.alert) }} /> : null;
               })()}
             </button>
-            {isOpen && kids.map((p) => item(p, g.labels?.[p.id], true))}
+            {isOpen && kids.map((p) => item(p, withProjects ? "All projects" : g.labels?.[p.id], true))}
+            {isOpen && withProjects && projects.map(projectItem)}
           </div>
         );
       })}

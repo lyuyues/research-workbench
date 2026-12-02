@@ -21,9 +21,6 @@
 .story.full.with-agent { right: var(--agent-w, 380px); z-index: 9; border-right: 1px solid var(--line); }
 @media (max-width: 900px) { .story.full.with-agent { right: 0; border-right: 0; } }
 .story-bar { flex-wrap: wrap; align-items: center; }
-.story-bar .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.story-bar .seg button { border: 0; border-radius: 0; background: none; padding: 4px 10px; }
-.story-bar .seg button.on { background: var(--user); color: var(--accent); font-weight: 600; }
 .story-bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
 .story-bar .zoom { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
 .story .small { font-size: 12px; }

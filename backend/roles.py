@@ -99,7 +99,7 @@ def parse(text: str) -> dict[str, frozenset[str]]:
 # ------------------------------------------------------------------ request rules
 # Viewer-reachable API routes, by the panel that grants them.
 VIEWER_API = {
-    "/api/health": None, "/api/me": None, "/api/panels": None,
+    "/api/health": None, "/api/me": None, "/api/panels": None, "/api/project-list": None,
     "/api/writing": "writing", "/api/file": "writing",
     "/api/study-data": "study-data", "/api/study-files": "study-data", "/api/study-files/raw": "study-data",
 }
