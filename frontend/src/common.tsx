@@ -351,16 +351,21 @@ export const hm = (min: number) => {
 };
 
 /** Toolbar with Refresh and the panel's quick actions (CLAUDE.md shortcuts → agent input). */
-export function Toolbar({ reload, actions, onPrompt, children }: {
-  reload: () => void; actions?: [string, string][]; onPrompt: (t: string) => void; children?: React.ReactNode;
+/** The one panel header row: primary action(s) first, then the panel's filters, then — always at the right end —
+ *  agent shortcuts and ↻ Refresh. Same place in every panel. */
+export function Toolbar({ reload, actions, onPrompt, primary, children }: {
+  reload: () => void; actions?: [string, string][]; onPrompt: (t: string) => void; primary?: React.ReactNode; children?: React.ReactNode;
 }) {
   return (
     <div className="toolbar">
+      {primary}
       {children}
-      {actions?.map(([label, prompt]) => (
-        <button key={label} className="quick" title={prompt} onClick={() => onPrompt(prompt)}>{label}</button>
-      ))}
-      <button onClick={reload}>Refresh</button>
+      <span className="toolbar-end">
+        {actions?.map(([label, prompt]) => (
+          <button key={label} className="quick" title={prompt} onClick={() => onPrompt(prompt)}>{label}</button>
+        ))}
+        <button onClick={reload} aria-label="Refresh" title="Refresh">↻</button>
+      </span>
     </div>
   );
 }

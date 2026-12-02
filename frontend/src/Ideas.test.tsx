@@ -73,7 +73,7 @@ describe("Ideas", () => {
         : url.startsWith("/api/file") ? json({ text: "---\nid: x\n---\n# New", mtime: 0 }) : json(DATA));
     vi.stubGlobal("fetch", fetchMock);
     render(<Ideas onAsk={() => {}} onPrompt={() => {}} />);
-    fireEvent.click(await screen.findByText("+ New idea"));
+    fireEvent.click(await screen.findByText("Add idea"));
     fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "New" } });
     fireEvent.click(screen.getByText("Create"));
     expect(await screen.findByText("ideas/2026-12-01_new.md")).toBeTruthy();

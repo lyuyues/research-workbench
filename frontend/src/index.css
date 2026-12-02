@@ -88,6 +88,7 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .subnav { display: flex; gap: 4px; margin-bottom: 8px; overflow-x: auto; }
 .subnav button { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 999px; padding: 5px 14px; white-space: nowrap; }
 .subnav button.active { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
+.subnav .subnav { margin: 0; align-items: center; }
 .subnav.sub2 button { border-radius: 6px; padding: 3px 10px; font-size: 13px; }
 .subnav.sub2 button.active { background: var(--user); color: var(--accent); border-color: var(--accent); }
 .project-files { margin-bottom: 16px; }
@@ -161,6 +162,8 @@ dl.bio dd { margin: 0; }
 .banner { background: var(--user); border-radius: 8px; padding: 8px 12px; font-size: 14px; }
 .linkish { background: none; border: 0; color: var(--accent); padding: 0 4px 0 0; text-decoration: underline; text-align: left; }
 .toolbar .quick { border-color: var(--accent); color: var(--accent); }
+.toolbar-end { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.toolbar button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 600; }
 .toolbar select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; max-width: 100%; }
 .reply { display: flex; gap: 8px; margin-top: 8px; align-items: flex-end; }
 .reply textarea { flex: 1; font: inherit; font-size: 16px; background: var(--bg); color: var(--text); border: 1px solid var(--line); border-radius: 8px; padding: 6px 8px; min-width: 0; }
@@ -327,8 +330,6 @@ table.sections .ask { padding: 2px 8px; }
 .tl-date { color: var(--muted); font-variant-numeric: tabular-nums; margin-right: 8px; }
 .tl-when { color: var(--accent); font-variant-numeric: tabular-nums; }
 .tl-ok { color: var(--accent); font-weight: 600; }
-.tl-progress { position: relative; overflow: visible; }
-.tl-progress i { position: absolute; top: -3px; width: 2px; height: 10px; background: var(--text); }
 .tl-strip { position: relative; height: 18px; margin: 4px 6px 10px; }
 .tl-line { position: absolute; left: 0; right: 0; top: 8px; height: 2px; background: var(--line); }
 .tl-dot { position: absolute; top: 4px; width: 10px; height: 10px; margin-left: -5px; border-radius: 50%; background: var(--panel); border: 2px solid var(--muted); }
@@ -389,8 +390,6 @@ table.sections .ask { padding: 2px 8px; }
 .ab-head { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .ab-head .ask, .ab-controls .ask { background: none; border: 1px solid var(--line); color: var(--text); border-radius: 6px; padding: 4px 10px; white-space: nowrap; }
 .ab-resume { border-color: var(--accent) !important; color: var(--accent) !important; }
-.ab-player { position: sticky; top: 0; z-index: 3; margin-bottom: 16px; display: flex; flex-direction: column; gap: 8px; box-shadow: 0 4px 14px rgba(0,0,0,.06); }
-.ab-player audio { width: 100%; }
 .ab-controls { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 .ab-controls select { font: inherit; background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; }
 .ab-eps { list-style: none; margin: 10px 0 0; padding: 0; border-top: 1px solid var(--line); }
@@ -509,7 +508,6 @@ table.overview td.part { background: color-mix(in srgb, #e0a800 14%, transparent
 code, .md code, .md-inline code, .check code { white-space: normal; overflow-wrap: anywhere; word-break: break-word; }
 .today-task[draggable="true"] { cursor: grab; }
 .parked { padding-bottom: 6px; margin-bottom: 6px; border-bottom: 1px dashed var(--line); }
-.parked-head { margin: 2px 0 2px; }
 /* Audiobook player: docked at the bottom of the main area on every panel (AudioDock) */
 .audio-dock { position: sticky; bottom: 0; z-index: 5; margin: 16px -4px 0; padding: 8px 12px; display: flex; flex-wrap: wrap;
   align-items: center; gap: 8px 14px; background: var(--panel); border: 1px solid var(--line); border-radius: 12px;
@@ -518,7 +516,6 @@ code, .md code, .md-inline code, .check code { white-space: normal; overflow-wra
 .audio-dock .ab-title { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 600; font-size: 14px; }
 .audio-dock audio { height: 34px; flex: 2 1 260px; min-width: 0; }
 .audio-dock .ab-controls { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
-.urgent-dot { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: #d64545; margin: 0 6px 1px 0; vertical-align: middle; flex: none; }
 .fileview .fv-full { margin-left: auto; }
 .fileview .fv-full + .ask { margin-left: 6px; }
 .annot-block { margin: 6px 0; padding: 2px 8px; border-radius: 8px; cursor: text; }

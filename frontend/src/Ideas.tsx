@@ -90,9 +90,8 @@ export function Ideas({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="ideas">
-      <Toolbar reload={d.reload} actions={[COMPARE]} onPrompt={onPrompt}>
-        <button onClick={() => setAdding((a) => !a)}>{adding ? "Cancel" : "+ New idea"}</button>
-      </Toolbar>
+      <Toolbar reload={d.reload} actions={[COMPARE]} onPrompt={onPrompt}
+        primary={<button className="primary" onClick={() => setAdding((a) => !a)}>{adding ? "Cancel" : "Add idea"}</button>} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {d.error && <p className="error">{d.error}</p>}
 

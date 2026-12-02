@@ -664,9 +664,8 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="reading">
-      <Toolbar reload={lib.reload} onPrompt={onPrompt}>
-        <button className={adding ? "active" : ""} onClick={() => setAdding((a) => !a)}>{adding ? "Close" : "Add / find a paper"}</button>
-      </Toolbar>
+      <Toolbar reload={lib.reload} onPrompt={onPrompt}
+        primary={<button className="primary" onClick={() => setAdding((a) => !a)}>{adding ? "Close" : "Add / find a paper"}</button>} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {lib.error && <p className="error">{lib.error}</p>}
       {d && !d.zotero_configured && (
@@ -683,17 +682,20 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
       )}
       {d && (
         <>
-          <div className="subnav sub2" role="tablist" aria-label="Kind">
-            {KINDS.map(([k, l]) => {
-              const n = d.papers.filter((p) => isBook(p) === (k === "books") && p.status !== "dropped").length;
-              return <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? "active" : ""} onClick={() => pickKind(k)}>{l} {n}</button>;
-            })}
-          </div>
-          <div className="subnav sub2" role="tablist" aria-label="Status">
-            {TABS.map(([k, l]) => {
-              const n = filtered.filter((p) => (k === "all" ? p.status !== "dropped" : p.status === k)).length;
-              return <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? "active" : ""} onClick={() => setTab(k)}>{l} {n}</button>;
-            })}
+          <div className="subnav sub2">
+            <span className="subnav" role="tablist" aria-label="Kind">
+              {KINDS.map(([k, l]) => {
+                const n = d.papers.filter((p) => isBook(p) === (k === "books") && p.status !== "dropped").length;
+                return <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? "active" : ""} onClick={() => pickKind(k)}>{l} {n}</button>;
+              })}
+            </span>
+            <span className="muted" aria-hidden>|</span>
+            <span className="subnav" role="tablist" aria-label="Status">
+              {TABS.map(([k, l]) => {
+                const n = filtered.filter((p) => (k === "all" ? p.status !== "dropped" : p.status === k)).length;
+                return <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? "active" : ""} onClick={() => setTab(k)}>{l} {n}</button>;
+              })}
+            </span>
           </div>
           {(kindTags.length > 0 || ofKind.some((p) => p.rating)) && (
             <div className="tag-filter small">
@@ -708,6 +710,7 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
               {(tagFilter || minStars > 0) && <button className="linkish" onClick={() => { setTagFilter(null); setMinStars(0); }}>Clear filter</button>}
             </div>
           )}
+          {d.papers.length > 0 && papers.length === 0 && <p className="muted small">Nothing here.</p>}
           {d.papers.length === 0 && <p className="muted">Nothing on the reading list yet. Use “Read” on a paper in Trends or Literature, add one by link, or open one from your Zotero library.</p>}
           <div className="cards">
             {papers.map((p) => <PaperCard key={p.id} p={p} allTags={allTags} onOpen={() => setOpen(p.id)} onChanged={lib.reload} onError={setMsg} />)}
