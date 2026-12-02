@@ -248,7 +248,9 @@ class Reading:
         else:
             z = "pending"
         hl = _json(self.p(f"{ANN_DIR}/{x['id']}.json"), {}).get("highlights") or []
-        return {**x, "pdf_state": pdf_state, "pdf_error": x.get("pdf_error") or b.get("pdf_error"),
+        ax = re.match(r"(\d{2})\d{2}\.\d{4,5}", x.get("arxiv") or "")  # arXiv ids start with YYMM
+        return {**x, "year": x.get("year") or (f"20{ax.group(1)}" if ax else ""),
+                "venue": x.get("venue") or ("arXiv" if x.get("arxiv") else ""), "pdf_state": pdf_state, "pdf_error": x.get("pdf_error") or b.get("pdf_error"),
                 "highlights": len(hl), "notes_exists": self.p(x["notes"]).is_file(),
                 "zotero": {"state": z, "key": key, "attachment_key": att, "synced_at": s.get("synced_at"),
                            "error": s.get("error") or b.get("error"), "bridge_state": b.get("state")}}

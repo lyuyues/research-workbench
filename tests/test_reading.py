@@ -325,3 +325,10 @@ def test_zotero_toggle_trashes_and_restores(tmp_path):
     z.set_in_zotero(x["id"], True)
     assert fz.items["ITEM0001"]["data"]["deleted"] == 0
     assert r.zotero_keys(r.paper(x["id"]))[0] == "ITEM0001"
+
+
+def test_arxiv_papers_get_year_and_venue(tmp_path):
+    r = Reading(tmp_path)
+    r.add({"title": "Ax", "arxiv": "2611.12605"})
+    x = r.view()["papers"][0]
+    assert (x["year"], x["venue"]) == ("2026", "arXiv")
