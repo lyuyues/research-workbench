@@ -50,11 +50,16 @@ export function Weekly({ onPrompt }: PanelProps) {
                 <AskContext label={`Time ${data.week_start}`} text={() => summary} /></div>
               {data.by_project.length === 0 && <p className="muted">No time logged this week (time_log.jsonl).</p>}
               {data.by_project.map((p) => (
-                <div key={p.project} className="bar-row">
-                  <span className="bar-label">{p.project}</span>
-                  <span className="bar"><span style={{ width: `${(100 * p.minutes) / max}%` }} /></span>
-                  <span className="small">{hm(p.minutes)}</span>
-                </div>
+                <details key={p.project} className="bar-group">
+                  <summary className="bar-row">
+                    <span className="bar-label">{p.project}</span>
+                    <span className="bar"><span style={{ width: `${(100 * p.minutes) / max}%` }} /></span>
+                    <span className="small">{hm(p.minutes)}</span>
+                  </summary>
+                  {data.entries.filter((e) => e.project === p.project).map((e, i) => (
+                    <div key={i} className="bar-task small"><span className="muted">{e.date.slice(5)}</span><span>{e.task}</span><span>{hm(e.minutes)}</span></div>
+                  ))}
+                </details>
               ))}
             </section>
             <section className="card">
@@ -80,13 +85,6 @@ export function Weekly({ onPrompt }: PanelProps) {
               ))}
             </section>
           </div>
-          {data.entries.length > 0 && (
-            <details className="card"><summary><b>{data.entries.length} logged tasks</b></summary>
-              <div className="table-wrap"><table><tbody>{data.entries.map((e, i) => (
-                <tr key={i}><td className="small muted">{e.date}</td><td className="small">{e.project}</td><td>{e.task}</td><td className="small">{hm(e.minutes)}</td></tr>
-              ))}</tbody></table></div>
-            </details>
-          )}
           <h2 className="section-title">Weekly reports</h2>
           <ul className="filelist">{data.reports.map((r) => (
             <li key={r.path}><button className="linkish" onClick={() => setOpen(r.path)}>{r.name}</button></li>

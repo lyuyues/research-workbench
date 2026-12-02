@@ -15,15 +15,16 @@ const shelf = { updated: 1794700000, books: [
   b("K3", "Market Signaling", ["6. BOOKS / Economics"], { audiobook: "slug1" }),
   b("K4", "No file", ["6. BOOKS / Literature"], { attachment: null, file_on_mac: false }),
   b("K5", "Handbook of AR", ["1. RESEARCH MAP / AR"]),
+  b("K6", "A paper on agency", ["6. BOOKS / Literature"], { type: "journalArticle" }),
 ] };
 
 describe("MyBooks", () => {
   it("builds a folder tree with subtree counts, bookshelf first", () => {
     const t = buildTree(shelf.books as never);
     expect(t.map((n) => n.name)).toEqual(["6. BOOKS", "1. RESEARCH MAP"]);
-    expect(t[0].count).toBe(4);
+    expect(t[0].count).toBe(5);
     const lit = t[0].children.find((n) => n.name === "Literature")!;
-    expect(lit.count).toBe(2);
+    expect(lit.count).toBe(3);
     expect(lit.children.map((n) => n.name)).toEqual(["Camus"]);
     expect(matches(shelf.books[1] as never, "hawking time")).toBe(true);
   });
@@ -37,6 +38,10 @@ describe("MyBooks", () => {
     render(<MyBooks onListen={onListen} />);
     expect(await screen.findByText("The Rebel")).toBeTruthy();
     expect(screen.queryByText("Handbook of AR")).toBeNull(); // default = 6. BOOKS
+    // a paper gets a brief, a book an audiobook
+    const paperRow = screen.getByText("A paper on agency").closest("li")!;
+    expect(within(paperRow).getByRole("button", { name: "Make brief" })).toBeTruthy();
+    expect(within(paperRow).queryByRole("button", { name: "Make audiobook" })).toBeNull();
     const tree = screen.getByRole("tree");
     fireEvent.click(within(tree).getByRole("button", { name: "Expand Literature" }));
     fireEvent.click(within(tree).getByRole("button", { name: "Camus" }));

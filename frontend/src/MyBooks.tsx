@@ -82,6 +82,10 @@ function Tree({ nodes, sel, open, onSel, onToggle, depth = 0 }: {
   );
 }
 
+/** Zotero item types that are papers (a brief), not books (an audiobook). */
+const PAPER_TYPES = new Set(["journalArticle", "conferencePaper", "preprint", "report"]);
+const isPaper = (b: { type?: string }) => PAPER_TYPES.has(b.type ?? "");
+
 export function MyBooks({ onListen }: { onListen: (slug: string) => void }) {
   const { data, error, reload } = useJson<Shelf>("/api/bookshelf");
   const active = !!data?.books.some((b) => b.status === "converting" || b.status === "requested");
@@ -91,6 +95,7 @@ export function MyBooks({ onListen }: { onListen: (slug: string) => void }) {
     return () => clearInterval(t);
   }, [active, reload]);
   const [q, setQ] = useState("");
+  const [briefs, setBriefs] = useState<Record<string, string>>({});   // paper key → Papers id whose brief is being written
   const [folder, setFolder] = useState<string | null>(null);
   const [open, setOpen] = useState<Set<string> | null>(null);
   const [onlyFile, setOnlyFile] = useState(false);
@@ -120,6 +125,23 @@ export function MyBooks({ onListen }: { onListen: (slug: string) => void }) {
   }
   const groupList = [...groups.entries()].sort((a, b) => (a[0] === sel ? -1 : b[0] === sel ? 1 : a[0].localeCompare(b[0], "zh")));
   const rel = (p: string) => (p === sel ? (sel.split(" / ").pop() ?? "") : p.slice(sel ? sel.length + 3 : 0));
+
+  // Papers get a ~10 min brief, not a whole audiobook: add the paper to Papers (which fetches its PDF from Zotero),
+  // then start the brief as soon as the PDF is on the server.
+  const brief = async (b: ZBook) => {
+    setBusy((x) => ({ ...x, [b.key]: "Waiting for the PDF…" }));
+    const r = await fetch("/api/reading/add", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ title: b.title, authors: b.authors, year: b.year, zotero_key: b.key, zotero_attachment: b.attachment?.key, source: "zotero" }) });
+    const j = await r.json().catch(() => null) as { id?: string; detail?: string } | null;
+    if (!j?.id) { setBusy((x) => ({ ...x, [b.key]: j?.detail ?? `HTTP ${r.status}` })); return; }
+    for (let i = 0; i < 40; i++) {
+      if ((await fetch(`/api/reading/paper/${j.id}/audio`, { method: "POST" })).ok) {
+        setBriefs((x) => ({ ...x, [b.key]: j.id! })); setBusy((x) => ({ ...x, [b.key]: "" })); return;
+      }
+      await new Promise((ok) => setTimeout(ok, 15_000));
+    }
+    setBusy((x) => ({ ...x, [b.key]: "The PDF did not arrive in 10 min — is the Mac awake?" }));
+  };
 
   const make = async (b: ZBook) => {
     setBusy((x) => ({ ...x, [b.key]: "…" }));
@@ -164,9 +186,12 @@ export function MyBooks({ onListen }: { onListen: (slug: string) => void }) {
                         {[b.authors.slice(0, 2).join("; "), b.year].filter(Boolean).join(" · ")}
                         {b.attachment && <>{(b.authors.length || b.year) ? " · " : ""}{b.attachment.format.toUpperCase()}</>}
                       </div>
-                      {(b.error || busy[b.key]) && busy[b.key] !== "…" && <div className="error small">{b.error || busy[b.key]}</div>}
+                      {(b.error || busy[b.key]) && busy[b.key] !== "…" && busy[b.key] !== "Waiting for the PDF…" && <div className="error small">{b.error || busy[b.key]}</div>}
                     </div>
-                    {b.status === "converting" ? <span className="mb-state">{progressText(b.progress)}
+                    {isPaper(b) ? (briefs[b.key] ? <a className="mb-state" href={`#/reading/${briefs[b.key]}`}>Brief being written · open in Papers</a>
+                      : busy[b.key] === "Waiting for the PDF…" ? <span className="mb-state">Waiting for the PDF…</span>
+                      : b.attachment ? <button className="ask" onClick={() => void brief(b)}>Make brief</button> : <span className="muted small">no file</span>)
+                    : b.status === "converting" ? <span className="mb-state">{progressText(b.progress)}
                         {b.audiobook && b.progress?.stage === "tts" && b.progress.done > 0 &&
                           <button className="ask mb-listen" onClick={() => onListen(b.audiobook!)}>▶ Listen</button>}</span>
                       : b.audiobook ? <button className="ask mb-listen" onClick={() => onListen(b.audiobook!)}>▶ Listen</button>
