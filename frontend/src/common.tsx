@@ -379,7 +379,9 @@ export function Toolbar({ reload, actions, onPrompt, primary, updated, children 
           <button key={label} className="quick" title={prompt} onClick={() => onPrompt?.(prompt)}>{label}</button>
         ))}
         {updated && <span className="muted small">updated {updated}</span>}
-        <button onClick={reload} aria-label="Refresh" title="Refresh">↻</button>
+        {/* spins once on every click, so a refresh that changes nothing still shows it happened */}
+        <button className="refresh" onClick={(e) => { const b = e.currentTarget; b.classList.remove("spin"); void b.offsetWidth; b.classList.add("spin"); reload(); }}
+          onAnimationEnd={(e) => e.currentTarget.classList.remove("spin")} aria-label="Refresh" title="Refresh">↻</button>
       </span>
     </div>
   );
