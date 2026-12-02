@@ -1,5 +1,5 @@
 /* Outline drawer for /reports/*.html (injected by the backend for every viewer).
- * One arrow tab on the left edge (› show, ‹ hide — like the platform's agent edge); the drawer lists the page's
+ * One arrow tab on the left edge (› show, ‹ hide — like the platform's agent edge); the page moves right to make room. The drawer lists the page's
  * h2–h4 headings, rebuilt each time it opens (headings can change, e.g. language switch). Click = jump there.
  * Open/closed is remembered. Only for pages with several headings that run longer than two screens (first-level
  * platform pages have the sidebar on the left and fold their sections instead). */
@@ -20,9 +20,11 @@
     "  border:1px solid #c9ced6;border-left:0;border-radius:0 6px 6px 0;background:#eef1f5;color:#4b5563;font:14px/1 system-ui,sans-serif;transition:left .2s}",
     "#ro-tab:hover{background:#2f5bd3;border-color:#2f5bd3;color:#fff}",
     "#ro-drawer{position:fixed;top:0;bottom:0;left:0;width:" + W + "px;z-index:59;overflow-y:auto;box-sizing:border-box;padding:16px 10px 16px 14px;",
-    "  background:#fff;border-right:1px solid #e3e6eb;box-shadow:4px 0 16px rgba(0,0,0,.08);transform:translateX(-100%);transition:transform .2s;",
+    "  background:#fff;border-right:1px solid #e3e6eb;transform:translateX(-100%);transition:transform .2s;",
     "  font:13px/1.35 Inter,system-ui,sans-serif}",
     "body.ro-open #ro-drawer{transform:none}body.ro-open #ro-tab{left:" + W + "px}",
+    // the page moves over to make room — the outline is a column beside it, not a layer on top
+    "html{transition:padding-left .2s}html.ro-open{padding-left:" + W + "px}",
     "#ro-drawer a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 6px;margin:6px 0;border-radius:6px;color:#1f2430;text-decoration:none}",
     "#ro-drawer a:hover{background:#f1f3f6}#ro-drawer a.on{color:#2f5bd3;font-weight:600}",
     "#ro-drawer a.l2{font-weight:600}#ro-drawer a.l2:not(:first-child){margin-top:10px}",
@@ -59,6 +61,7 @@
   }
   function set(open) {
     document.body.classList.toggle("ro-open", open);
+    document.documentElement.classList.toggle("ro-open", open);
     tab.textContent = open ? "‹" : "›";
     tab.title = open ? "Hide outline" : "Show outline";
     tab.setAttribute("aria-expanded", String(open));
