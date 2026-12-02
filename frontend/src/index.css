@@ -674,7 +674,10 @@ button.tag { cursor: pointer; }
 .tag-x { border: 0; background: none; padding: 0 0 0 2px; color: var(--muted); cursor: pointer; font-size: 13px; line-height: 1; }
 .tag-x:hover { color: var(--accent); }
 .tag-input { width: 110px; font-size: 12px; padding: 1px 6px; }
-.filter-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.filter-row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--sp-2); margin: var(--sp-2) 0 var(--sp-3); }
+.filter-row:has(> .ptabs) { border-bottom: 1px solid var(--line); margin-top: 0; }
+.filter-row > .ptabs { border-bottom: 0; margin: 0; }
+.filter-row > .ptabs + .filter-quiet { padding-bottom: 6px; }
 .filter-quiet { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); font-size: var(--fs-meta); }
 .filter-quiet > button { all: unset; cursor: pointer; color: var(--muted); }
 .filter-quiet > button:hover, .filter-quiet > button.active { color: var(--accent); }

@@ -1,6 +1,6 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { AskContext, FullscreenButton, Markdown, Notice, ago, postJson, useJson, when } from "./common";
+import { AskContext, FullscreenButton, Markdown, Notice, PageTabs, ago, postJson, useJson, when } from "./common";
 import { navigate, useSubRoute } from "./route";
 import type { PanelProps } from "./common";
 import { PdfView, clampZoom } from "./PdfView";
@@ -639,7 +639,7 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
     // If the browser ignored Back (e.g. still leaving full screen), go to the list directly.
     window.setTimeout(() => { if (window.location.hash === at) setSub([], true); }, 400);
   };
-  const [tab, setTab] = useState<Status | "all">("reading");
+  const [tab, setTab] = useState<Status>("reading");
   const [msg, setMsg] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [tagFilter, setTagFilter] = useState<string | null>(null);
@@ -665,7 +665,7 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
   // Tag and rating filters apply before the status split, so the status counts match what each tab shows.
   const filtered = mine.filter((p) => !tagFilter || (p.tags ?? []).includes(tagFilter))
     .filter((p) => !minStars || (p.rating ?? 0) >= minStars);
-  const papers = filtered.filter((p) => (tab === "all" ? p.status !== "dropped" : p.status === tab));
+  const papers = filtered.filter((p) => p.status === tab);
 
   return (
     <div className="reading">
@@ -680,13 +680,8 @@ export function Reading({ onAsk, onPrompt }: PanelProps) {
       {d && (
         <>
           <div className="filter-row">
-            <span className="subnav" role="tablist" aria-label="Status">
-              {TABS.map(([k, l]) => {
-                const n = filtered.filter((p) => p.status === k).length;
-                return <button key={k} role="tab" aria-selected={k === tab} className={k === tab ? "active" : ""}
-                  onClick={() => setTab(k === tab ? "all" : k)}>{l} {n}</button>;
-              })}
-            </span>
+            <PageTabs tabs={TABS.map(([k]) => k)} active={tab} onPick={setTab} label="Status"
+              labels={Object.fromEntries(TABS.map(([k, l]) => [k, `${l} ${filtered.filter((p) => p.status === k).length}`]))} />
             <span className="filter-quiet">
               {kindTags.map((t) => (
                 <button key={t} className={t === tagFilter ? "active" : ""} aria-pressed={t === tagFilter}
