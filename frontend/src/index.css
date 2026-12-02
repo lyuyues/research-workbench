@@ -338,6 +338,19 @@ table.sections .ask { padding: 2px 8px; }
 .notes-area { width: 100%; box-sizing: border-box; min-height: 50vh; font: 13px/1.5 ui-monospace, monospace; background: var(--bg); color: var(--text);
   border: 1px solid var(--line); border-radius: 6px; padding: 8px; resize: vertical; }
 .reading-card.s-done { opacity: .75; }
+/* Reading card: title is the focus and the link; one meta row; actions only on hover */
+.reading-title { all: unset; cursor: pointer; display: block; font-size: var(--fs-head); font-weight: 600; line-height: 1.35; color: var(--text); }
+.reading-title:hover { color: var(--accent); }
+.reading-cite { font-size: var(--fs-meta); color: var(--muted); margin-top: var(--sp-1); }
+.reading-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-2); font-size: var(--fs-meta); color: var(--muted); }
+.reading-meta .err { color: var(--err); }
+.reading-meta .linkish { font-size: var(--fs-meta); }
+.reading-added { margin-left: auto; }
+.status-pill { appearance: none; font: inherit; font-size: var(--fs-meta); border: 0; border-radius: var(--r-pill); padding: 1px 10px; background: var(--tool); color: var(--text); cursor: pointer; }
+.status-pill.st-reading { background: var(--user); color: var(--accent); }
+.status-pill.st-done { color: var(--ok); }
+.reading-card .on-hover, .reading-card .tags > .linkish { visibility: hidden; }
+.reading-card:hover .on-hover, .reading-card:hover .tags > .linkish, .reading-card:focus-within .on-hover { visibility: visible; }
 @media (max-width: 900px) {
   /* minmax(0, …): a plain 1fr column grows with the zoomed PDF, PdfView then measures the wider box and
      renders wider still — a loop that blew pages up to millions of px (blank on iOS) */

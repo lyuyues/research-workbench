@@ -224,26 +224,20 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
   };
   return (
     <article className={`card paper reading-card s-${p.status}`}>
-      <div className="card-head"><button className="linkish paper-title" onClick={onOpen}>{p.title}</button></div>
-      <div className="small muted">{cite(p)}</div>
-      <div className="small">
-        <span className={`status ${p.pdf_state === "ok" ? "s-ok" : p.pdf_state === "failed" ? "s-stale" : ""}`} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>{" "}
-        <span className={`status ${p.zotero.state === "synced" ? "s-ok" : p.zotero.state === "error" ? "s-stale" : ""}`}
-          title={p.zotero.error ?? p.zotero.bridge_state ?? ""}>{Z_LABEL[p.zotero.state]}</span>
-        {p.highlights > 0 && <span className="muted"> · {p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
-        <span className="muted"> · {p.source} · added {ago(p.added)}</span>
-      </div>
-      <div className="small paper-meta">
-        <Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} />
-        <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
-      </div>
-      {p.pdf_state === "failed" && p.pdf_error && <p className="small error">{p.pdf_error}</p>}
-      <div className="paper-actions">
-        <button onClick={onOpen}>Open</button>
-        <select value={p.status} aria-label="Status" onChange={(e) => set({ status: e.target.value })}>
+      <button className="reading-title" onClick={onOpen}>{p.title}</button>
+      <div className="reading-cite">{cite(p)}</div>
+      <div className="reading-meta">
+        <select className={`status-pill st-${p.status}`} value={p.status} aria-label="Status" onChange={(e) => set({ status: e.target.value })}>
           {Object.entries(STATUS_LABEL).map(([k, l]) => <option key={k} value={k}>{l}</option>)}</select>
-        {p.zotero.state === "off" && <button className="linkish" onClick={() => set({ zotero: true })}>Add to Zotero</button>}
-        {p.pdf_state === "failed" && link === null && <button className="linkish" onClick={() => setLink("")}>Give a PDF link</button>}
+        <span className={p.rating ? "" : "on-hover"}><Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} /></span>
+        <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
+        {p.highlights > 0 && <span>{p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
+        {p.pdf_state !== "ok" && <span className={p.pdf_state === "failed" ? "err" : ""} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>}
+        {!["off", "synced"].includes(p.zotero.state) && <span className={p.zotero.state === "error" ? "err" : ""}
+          title={p.zotero.error ?? p.zotero.bridge_state ?? ""}>{Z_LABEL[p.zotero.state]}</span>}
+        {p.zotero.state === "off" && <button className="linkish on-hover" onClick={() => set({ zotero: true })}>Add to Zotero</button>}
+        {p.pdf_state === "failed" && link === null && <button className="linkish on-hover" onClick={() => setLink("")}>Give a PDF link</button>}
+        <span className="reading-added">{p.source} · {ago(p.added)}</span>
       </div>
       {link !== null && (
         <div className="reply">
