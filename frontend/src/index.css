@@ -356,7 +356,7 @@ table.sections .ask { padding: 2px 8px; }
 .popover-actions button.danger { background: var(--err); border-color: var(--err); color: var(--bg); }
 .brief-mark { flex: none; font-size: 14px; cursor: default; }
 .reading-cite { font-size: var(--fs-meta); color: var(--muted); margin-top: var(--sp-1); }
-.reading-meta { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-2); font-size: var(--fs-meta); color: var(--muted); }
+.reading-meta { display: flex; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; min-height: 24px; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-2); font-size: var(--fs-meta); color: var(--muted); }
 .reading-meta .err { color: var(--err); }
 .reading-meta .linkish { font-size: var(--fs-meta); }
 .reading-added { margin-left: auto; }
