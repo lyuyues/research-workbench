@@ -243,6 +243,8 @@ details.card { margin-bottom: 12px; }
 .card h3.paper-title { text-transform: none; letter-spacing: 0; color: var(--text); font-size: 15px; margin: 0; }
 .paper.is-read { opacity: .65; }
 .unread-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: middle; }
+.mini-head { font-size: var(--fs-meta); font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; margin-top: var(--sp-3); }
+.mini-head + .abstract { margin-top: var(--sp-1); }
 .abstract { color: var(--muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .abstract:hover, .abstract:focus { display: block; color: var(--text); outline: none; }
 .paper-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 8px; }

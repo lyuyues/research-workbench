@@ -150,7 +150,7 @@ export function Literature({ onPrompt }: PanelProps) {
                     <div className="small muted">{p.fields.Authors}</div>
                     <div className="small">{p.fields.Venue}{p.doi && <> · <a href={p.doi} target="_blank" rel="noreferrer">DOI</a></>}</div>
                     {summaryOf(p.fields) && <p className="small"><Inline text={summaryOf(p.fields)} /></p>}
-                    {p.abstract && <p className="small abstract" tabIndex={0}>{p.abstract}</p>}
+                    {p.abstract && <><div className="mini-head">Abstract</div><p className="small abstract" tabIndex={0}>{p.abstract}</p></>}
                     {p.body && <details className="small"><summary>Relevance to projects / notes</summary><Markdown text={p.body} base={d.path} /></details>}
                     <div className="paper-actions">
                       {p.read && d.path && <CheckItem path={d.path} item={p.read} onDone={lit.reload} onError={setMsg}>Read</CheckItem>}
