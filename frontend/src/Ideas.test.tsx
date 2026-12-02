@@ -29,13 +29,13 @@ describe("Ideas", () => {
     render(<Ideas onAsk={() => {}} onPrompt={() => {}} />);
     expect(await screen.findByText("People set bounds, AI works inside them.")).toBeTruthy();
     expect(screen.getByText("Purpose lens")).toBeTruthy();
-    expect(screen.getByText("Not on the backbone")).toBeTruthy();
-    expect(screen.getByText("Unsorted")).toBeTruthy();
-    expect(screen.getByText("Loose idea")).toBeTruthy();
-    expect(screen.getByText("🗺 Field map")).toBeTruthy();
+    fireEvent.click(screen.getByText("Unsorted"));              // groups off the backbone fold to one line each
+    expect(await screen.findByText("Loose idea")).toBeTruthy();
+    fireEvent.click(screen.getByText("Maps"));
+    expect(await screen.findByText("Field map")).toBeTruthy();
     expect(screen.queryByLabelText("status of Field map")).toBeNull();  // a map is not a card in a group
-    fireEvent.click(screen.getByText("notes"));
-    expect(screen.getByText("shared")).toBeTruthy();
+    fireEvent.click(screen.getByText("Backbone notes"));
+    expect(await screen.findByText("shared")).toBeTruthy();
     fireEvent.change(screen.getByLabelText("status of Purpose lens"), { target: { value: "exploring" } });
     await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/ideas/status")).toBe(true));
     const call = fetchMock.mock.calls.find(([u]) => u === "/api/ideas/status")! as unknown as [string, RequestInit];
@@ -48,13 +48,15 @@ describe("Ideas", () => {
     vi.stubGlobal("fetch", fetchMock);
     const onPrompt = vi.fn();
     render(<Ideas onAsk={() => {}} onPrompt={onPrompt} />);
-    expect(await screen.findByText("1 waiting")).toBeTruthy();
-    fireEvent.change(screen.getByPlaceholderText(/Drop a note here/), { target: { value: "new thought" } });
-    fireEvent.click(screen.getByText("Add to inbox"));
+    expect(await screen.findByText(/1 waiting for tonight/)).toBeTruthy();
+    fireEvent.change(screen.getByLabelText("New note"), { target: { value: "new thought" } });
+    fireEvent.keyDown(screen.getByLabelText("New note"), { key: "Enter" });
     await waitFor(() => expect(fetchMock.mock.calls.some(([u]) => u === "/api/ideas/inbox")).toBe(true));
     const call = fetchMock.mock.calls.find(([u]) => u === "/api/ideas/inbox")! as unknown as [string, RequestInit];
     expect(JSON.parse(String(call[1].body))).toEqual({ text: "new thought" });
-    fireEvent.click(screen.getByText("Sort inbox now"));
+    const { AgentChips } = await import("./common");
+    render(<AgentChips />);
+    fireEvent.click(await screen.findByText("Sort inbox now"));   // a chip in the agent column while notes wait
     expect(onPrompt.mock.calls[0][0]).toContain("ideas_sort.md");
   });
 
@@ -66,17 +68,5 @@ describe("Ideas", () => {
     await screen.findByText("Purpose lens");
     fireEvent.click(await screen.findByText("Find commonalities"));
     expect(onPrompt.mock.calls[0][0]).toContain("groups.yaml");
-  });
-
-  it("creates an idea", async () => {
-    const fetchMock = vi.fn(async (url: string, init?: RequestInit) =>
-      url === "/api/ideas" && init?.method === "POST" ? json({ ok: true, path: "ideas/2026-12-01_new.md" })
-        : url.startsWith("/api/file") ? json({ text: "---\nid: x\n---\n# New", mtime: 0 }) : json(DATA));
-    vi.stubGlobal("fetch", fetchMock);
-    render(<Ideas onAsk={() => {}} onPrompt={() => {}} />);
-    fireEvent.click(await screen.findByText("Add idea"));
-    fireEvent.change(screen.getByPlaceholderText("Title"), { target: { value: "New" } });
-    fireEvent.click(screen.getByText("Create"));
-    expect(await screen.findByText("ideas/2026-12-01_new.md")).toBeTruthy();
   });
 });

@@ -155,7 +155,7 @@ export function Literature({ onPrompt }: PanelProps) {
               <div className="cards">
                 {g.papers.map((p) => (
                   <article key={p.line} className={`card paper ${p.read?.checked ? "is-read" : ""}`}>
-                    <div className="card-head"><h3 className="paper-title">{p.title}</h3></div>
+                    <div className="card-head"><h3 className="paper-title">{p.read && !p.read.checked && <span className="unread-dot" title="Unread" />}{p.title}</h3></div>
                     <div className="small muted">{p.fields.Authors}</div>
                     <div className="small">{p.fields.Venue}{p.doi && <> · <a href={p.doi} target="_blank" rel="noreferrer">DOI</a></>}</div>
                     {summaryOf(p.fields) && <p className="small"><Inline text={summaryOf(p.fields)} /></p>}
@@ -167,7 +167,7 @@ export function Literature({ onPrompt }: PanelProps) {
                         const err = await addToReading({ title: p.title, authors: p.fields.Authors ?? "", venue: p.fields.Venue ?? "",
                           url: p.doi ?? "", doi: p.doi ?? "", source: "radar" });
                         if (err) setMsg(err);
-                      }}>Read</button>
+                      }}>Add to Reading</button>
                       <AskContext label={p.title} text={() => `${p.title}\n${p.fields.Authors ?? ""}\n${p.fields.Venue ?? ""}\n${p.doi ?? ""}\n${summaryOf(p.fields)}\n${p.body}`} />
                     </div>
                   </article>
