@@ -212,6 +212,13 @@ export function Tags({ tags, all, onChange }: { tags: string[]; all: string[]; o
   );
 }
 
+/** Zotero's red "Z" before a card title when the paper is in Zotero; grey when it is not (yet). */
+function ZoteroMark({ p }: { p: Paper }) {
+  const z = p.zotero.state;
+  const inZ = z === "synced" || z === "pending" || z === "error";
+  return <span className={`zmark${inZ ? " in" : ""}`} title={p.zotero.error ?? Z_LABEL[z]} aria-hidden>Z</span>;
+}
+
 /** Zotero state as a toggle: click "Not in Zotero" to add; click "In Zotero" to move it to Zotero's trash (asks first). */
 function ZoteroToggle({ p, onSet }: { p: Paper; onSet: (on: boolean) => void }) {
   const [ask, setAsk] = useState(false);
@@ -237,14 +244,13 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
   };
   return (
     <article className={`card paper reading-card s-${p.status}`}>
-      <button className="reading-title" onClick={onOpen}>{p.title}</button>
+      <button className="reading-title" onClick={onOpen}><ZoteroMark p={p} />{p.title}</button>
       <div className="reading-cite">{cite(p)}</div>
       <div className="reading-meta">
         <span className={p.rating ? "" : "on-hover"}><Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} /></span>
         <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
         {p.highlights > 0 && <span>{p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
         {p.pdf_state !== "ok" && <span className={p.pdf_state === "failed" ? "err" : ""} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>}
-        <ZoteroToggle p={p} onSet={(on) => set({ zotero: on })} />
         {p.pdf_state === "failed" && link === null && <button className="linkish on-hover" onClick={() => setLink("")}>Give a PDF link</button>}
         <button className="tag-chip on-hover" onClick={() => set({ status: p.status === "done" ? "reading" : "done" })}>
           {p.status === "done" ? "Back to reading" : "Mark done"}</button>
