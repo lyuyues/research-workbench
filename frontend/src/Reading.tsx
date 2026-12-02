@@ -212,25 +212,16 @@ export function Tags({ tags, all, onChange }: { tags: string[]; all: string[]; o
   );
 }
 
-/** Zotero's "Z": red = in Zotero, grey = not. Clicking it asks first (small popover), then adds or moves it to Zotero's trash. */
+/** Zotero's "Z": red = in Zotero, grey = not. Clicking it changes the Zotero library, so the system dialog asks first. */
 function ZoteroMark({ p, onSet }: { p: Paper; onSet: (on: boolean) => void }) {
-  const [ask, setAsk] = useState(false);
   const z = p.zotero.state;
   const inZ = z === "synced" || z === "pending" || z === "error";
   return (
-    <span className="zmark-wrap" onKeyDown={(e) => { if (e.key === "Escape") setAsk(false); }}>
-      <button className={`zmark${inZ ? " in" : ""}`} title={p.zotero.error ?? Z_LABEL[z]} aria-label={Z_LABEL[z]}
-        onClick={(e) => { e.stopPropagation(); setAsk((a) => !a); }}>Z</button>
-      {ask && (
-        <span className="popover" role="dialog" aria-label="Confirm Zotero change">
-          {inZ ? "Move to Zotero trash?" : "Add to Zotero?"}
-          <span className="popover-actions">
-            <button className={inZ ? "danger" : "primary"} autoFocus onClick={() => { setAsk(false); onSet(!inZ); }}>{inZ ? "Remove" : "Add"}</button>
-            <button onClick={() => setAsk(false)}>Cancel</button>
-          </span>
-        </span>
-      )}
-    </span>
+    <button className={`zmark${inZ ? " in" : ""}`} title={p.zotero.error ?? Z_LABEL[z]} aria-label={Z_LABEL[z]}
+      onClick={(e) => {
+        e.stopPropagation();
+        if (window.confirm(inZ ? `Move “${p.title}” to the Zotero trash?` : `Add “${p.title}” to Zotero?`)) onSet(!inZ);
+      }}>Z</button>
   );
 }
 

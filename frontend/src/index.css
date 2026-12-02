@@ -343,17 +343,10 @@ table.sections .ask { padding: 2px 8px; }
 .reading-title:hover { color: var(--accent); }
 /* Zotero's own mark (brand red, the one exception to the palette): coloured = in Zotero, grey = not */
 .reading-head { display: flex; align-items: baseline; gap: var(--sp-2); }
-.zmark-wrap { position: relative; flex: none; }
-.zmark { all: unset; cursor: pointer; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 16px; line-height: 1; color: var(--line); }
+.zmark { all: unset; flex: none; cursor: pointer; font-family: Georgia, "Times New Roman", serif; font-weight: 700; font-size: 16px; line-height: 1; color: var(--line); }
 .zmark:hover { color: var(--muted); }
 .zmark.in { color: #cc2936; }
 .zmark:focus-visible { outline: 1px solid var(--accent); border-radius: 3px; }
-.popover { position: absolute; z-index: 20; top: calc(100% + 6px); left: -8px; white-space: nowrap; background: var(--panel); border: 1px solid var(--line);
-  border-radius: var(--r); box-shadow: 0 4px 16px rgba(20, 30, 50, .12); padding: var(--sp-2) var(--sp-3); font-size: var(--fs-meta); font-weight: 400; color: var(--text); }
-.popover-actions { display: flex; gap: var(--sp-2); margin-top: var(--sp-2); }
-.popover-actions button { font-size: var(--fs-meta); padding: 2px 10px; border-radius: var(--r); border: 1px solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
-.popover-actions button.primary { background: var(--accent); border-color: var(--accent); color: var(--bg); }
-.popover-actions button.danger { background: var(--err); border-color: var(--err); color: var(--bg); }
 .brief-mark { flex: none; font-size: 14px; cursor: default; }
 .reading-cite { font-size: var(--fs-meta); color: var(--muted); margin-top: var(--sp-1); }
 .reading-meta { display: flex; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; height: 20px; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-1); font-size: var(--fs-meta); color: var(--muted); }
