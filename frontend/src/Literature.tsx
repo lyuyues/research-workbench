@@ -8,14 +8,14 @@ interface Paper { title: string; line: number; read: Check | null; fields: Recor
   links: { label: string; path: string; anchor: string | null }[]; body: string; doi: string | null }
 interface FileRef { name: string; path: string; mtime: number }
 interface Lit { digests: string[]; digest: string | null; path?: string; intro: string;
-  groups: { title: string; papers: Paper[] }[]; notes: FileRef[]; reading_log: FileRef[] }
+  groups: { title: string; papers: Paper[] }[]; notes: FileRef[] }
 
 const ACTIONS: [string, string][] = [
   ["Score this week's papers", "Score this week's papers: read literature-radar/config.yaml and the newest literature-radar/candidates/*-raw.json, rate each paper (Directly relevant / Methods to borrow / Background / Not relevant) with a one-line summary and its link to my projects, and write literature-radar/digests/<date>-weekly.md grouped by rating, with a '- [ ] read' checkbox under each title and clickable DOI links"],
   ["Summarize papers", "Summarize papers: from the newest weekly digest, take the Directly relevant and Methods to borrow papers and write a numbered quick summary of each (what it does, method, link to my projects, worth a deep read?) to literature-radar/reading-notes/<date>-summaries.md; link each summary from the digest"],
 ];
-const VIEWS = ["Radar", "Reading notes", "Zotero log", "Settings"] as const;
-const VIEW_SLUGS = ["radar", "notes", "zotero", "settings"];
+const VIEWS = ["Radar", "Reading notes", "Settings"] as const;
+const VIEW_SLUGS = ["radar", "notes", "settings"];
 
 interface Group { id: string; query: string; project: string }
 interface Author { name: string; id: string; tier: string }
@@ -112,7 +112,7 @@ function RadarSettings({ onMsg }: { onMsg: (m: string) => void }) {
 export function Literature({ onAsk, onPrompt }: PanelProps) {
   const [digest, setDigest] = useState<string | null>(null);
   const lit = useJson<Lit>(`/api/literature${digest ? `?digest=${encodeURIComponent(digest)}` : ""}`);
-  // The tab is part of the address: #/literature/radar | notes | zotero | settings
+  // The tab is part of the address: #/literature/radar | notes | settings
   const [sub, setSub] = useSubRoute("literature");
   const view = VIEWS[Math.max(0, VIEW_SLUGS.indexOf(sub[0] ?? ""))];
   const setView = (v: (typeof VIEWS)[number]) => setSub(v === "Radar" ? [] : [VIEW_SLUGS[VIEWS.indexOf(v)]]);
@@ -133,11 +133,18 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="literature">
+      {/* the panel's views = page tabs (underlined), one level above its filters */}
+      <div className="ptabs" role="tablist" aria-label="View">
+        {VIEWS.map((v) => <button key={v} role="tab" aria-selected={v === view} className={v === view ? "active" : ""}
+          onClick={() => { setView(v); setOpen(null); }}>{v}</button>)}
+      </div>
       <Toolbar reload={lit.reload} actions={ACTIONS} onPrompt={onPrompt}>
-        <div className="subnav sub2" role="tablist">
-          {VIEWS.map((v) => <button key={v} role="tab" aria-selected={v === view} className={v === view ? "active" : ""}
-            onClick={() => { setView(v); setOpen(null); }}>{v}</button>)}
-        </div>
+        {d && view === "Radar" && !open && <>
+          <select value={d.digest ?? ""} onChange={(e) => setDigest(e.target.value)} aria-label="Week">
+            {d.digests.map((n) => <option key={n} value={n}>{n.replace("-weekly.md", "")}</option>)}
+          </select>
+          <span className="muted small">{unread}/{papers.length} unread</span>
+        </>}
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {lit.error && <p className="error">{lit.error}</p>}
@@ -145,12 +152,6 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
 
       {d && view === "Radar" && !open && (
         <>
-          <div className="toolbar">
-            <select value={d.digest ?? ""} onChange={(e) => setDigest(e.target.value)} aria-label="Week">
-              {d.digests.map((n) => <option key={n} value={n}>{n.replace("-weekly.md", "")}</option>)}
-            </select>
-            <span className="muted small">{unread}/{papers.length} unread</span>
-          </div>
           {d.intro && <Markdown text={introEn(d.intro)} base={d.path} />}
           {d.groups.map((g) => (
             <section key={g.title}>
@@ -182,7 +183,6 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
         </>
       )}
       {d && view === "Reading notes" && !open && files(d.notes)}
-      {d && view === "Zotero log" && !open && (d.reading_log.length ? files(d.reading_log) : <p className="muted">No reading log files.</p>)}
       {view === "Settings" && !open && <RadarSettings onMsg={setMsg} />}
     </div>
   );

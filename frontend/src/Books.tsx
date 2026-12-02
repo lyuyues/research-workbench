@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Notice, Toolbar, ago, postJson, useJson } from "./common";
+import { FileView, Notice, Section, Toolbar, ago, postJson, useJson, when } from "./common";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
 
@@ -64,6 +64,8 @@ function BookCard({ b, onMsg, onAsk }: { b: Book; onMsg: (m: string) => void; on
 
 export function Books({ onAsk, onPrompt }: PanelProps) {
   const s = useJson<Shelf>("/api/bookshelf");
+  const log = useJson<{ name: string; path: string; mtime: number | null }[]>("/api/reading-log").data ?? [];
+  const [open, setOpen] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
   const opened = (s.data?.books ?? []).filter((b) => b.reading).sort((a, b) => b.reading!.last_read - a.reading!.last_read);
   const cutoff = Date.now() / 1000 - RECENT_DAYS * 86400;
@@ -80,14 +82,21 @@ export function Books({ onAsk, onPrompt }: PanelProps) {
           {recent.length === 0 && <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>}
           <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} onAsk={onAsk} />)}</div>
           {earlier.length > 0 && (
-            <details className="card"><summary><b>Earlier</b> <span className="muted small">{earlier.length} books opened before</span></summary>
+            <Section id="books:earlier" title="Earlier" defaultOpen={false} note={`${earlier.length} books opened before`}>
               <ul className="filelist">{earlier.map((b) => (
                 <li key={b.key}>{b.title} <span className="muted small">· {shelf(b)} · {b.reading!.page ? `p. ${b.reading!.page}` : ""}
                   {b.reading!.percent !== null ? ` (${b.reading!.percent}%)` : ""} · {ago(b.reading!.last_read * 1000)}</span></li>))}
               </ul>
-            </details>
+            </Section>
           )}
         </>
+      )}
+      {log.length > 0 && (
+        <Section id="books:reading-log" title="Zotero reading log" defaultOpen={false} note={`${log.length} days / weeks of highlights`}>
+          {open ? <FileView path={open} onClose={() => setOpen(null)} /> : <ul className="filelist">{log.map((f) => (
+            <li key={f.path}><button className="linkish" onClick={() => setOpen(f.path)}>{f.name}</button>
+              <span className="muted small"> · {when(f.mtime)}</span></li>))}</ul>}
+        </Section>
       )}
     </div>
   );

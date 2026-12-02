@@ -398,6 +398,10 @@ def create_app(settings: Settings) -> FastAPI:
         data["log"] = await view(ws_.progress_log)
         return data
 
+    @app.get("/api/reading-log")
+    async def get_reading_log() -> list:
+        return await view(ws_.reading_log)
+
     @app.get("/api/project-links")
     async def get_project_links() -> dict:
         return await view(ws_.project_links)

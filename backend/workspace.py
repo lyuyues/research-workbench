@@ -464,11 +464,13 @@ class Workspace:
         out["notes"] = sorted(({"name": f.name, "path": f"literature-radar/reading-notes/{f.name}", "mtime": _mtime(f)}
                                for f in notes.glob("*.md")), key=lambda x: -(x["mtime"] or 0))[:40] \
             if notes.is_dir() else []
-        rl = self.root / "reading_log"
-        out["reading_log"] = sorted(({"name": f.name, "path": f"reading_log/{f.name}", "mtime": _mtime(f)}
-                                     for f in rl.glob("*.md")), key=lambda x: x["name"], reverse=True)[:40] \
-            if rl.is_dir() else []
         return out
+
+    def reading_log(self) -> list[dict]:
+        """reading_log/*.md — daily / weekly Zotero reading highlights (tools/zotero_reading_log.py), newest first."""
+        rl = self.root / "reading_log"
+        return sorted(({"name": f.name, "path": f"reading_log/{f.name}", "mtime": _mtime(f)} for f in rl.glob("*.md")),
+                      key=lambda x: x["name"], reverse=True)[:40] if rl.is_dir() else []
 
     # ------------------------------------------------------------ Annotations
 

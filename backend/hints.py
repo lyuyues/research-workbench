@@ -43,7 +43,7 @@ PANEL_HINTS = {
              "`code`, '- ' bullets), color: support|counter|caveat|gap|reviewer|flow|plain, size?: small|large|title}; "
              "arrow = {id, kind, from, to}; image = {..., src: a file in <dir>/story/images/, text = caption}. Every item "
              "except arrows MUST have numeric x, y, w (and h unless it is a note). A section carries the items inside it.",
-    "literature": "The Literature panel shows literature-radar/digests/*-weekly.md, reading-notes/ and reading_log/; "
+    "literature": "The Literature panel shows literature-radar/digests/*-weekly.md, reading-notes/ (the Zotero reading_log/ is under Books); "
                   "the search profile is literature-radar/config.yaml.",
     "trends": "The Trends panel shows the daily feed in trends/data/YYYY-MM-DD.json (+ .ai.json with one-line summaries "
               "and relevance 0-3), using the topics in trends/config.json.",
