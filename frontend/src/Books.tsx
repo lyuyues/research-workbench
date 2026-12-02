@@ -39,15 +39,15 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
       <div className="reading-head">
         {zot ? <a className="zmark in" href={zot} aria-label="Open in Zotero" title="Open in Zotero at your page">Z</a>
           : <span className="zmark" aria-hidden>Z</span>}
-        {readHere ? <button className="reading-title" disabled={opening} onClick={read}>{b.title}</button>
-          : <span className="reading-title">{b.title}</span>}
+        {readHere ? <button className="reading-title" title={b.title} disabled={opening} onClick={read}>{b.title}</button>
+          : <span className="reading-title" title={b.title}>{b.title}</span>}
         <span className={`brief-mark${b.audiobook ? " on" : ""}`} title={b.audiobook ? "Audiobook ready" : "No audiobook yet"}>🎧</span>
       </div>
       <div className="reading-cite">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
-      <div className="book-progress small muted">
+      {(r.page || pct !== null) && <div className="book-progress small muted">
         {pct !== null && <span className="bar"><span style={{ width: `${Math.max(2, pct)}%` }} /></span>}
-        <span>{r.page ? `p. ${r.page}${r.pages ? ` / ${r.pages}` : ""}` : "opened"}{pct !== null ? ` · ${pct}%` : ""}</span>
-      </div>
+        <span>{r.page ? `p. ${r.page}${r.pages ? ` / ${r.pages}` : ""}` : ""}{pct !== null ? ` · ${pct}%` : ""}</span>
+      </div>}
       <div className="reading-meta">
         {b.readable && b.attachment?.format === "epub" && <a href={`/api/bookshelf/${b.key}/file`}>Download EPUB</a>}
         {!b.audiobook && (b.status ? <span>🎧 audiobook {b.status}</span> : b.attachment && (

@@ -236,7 +236,7 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
     <article className={`card paper reading-card s-${p.status}`}>
       <div className="reading-head">
         <ZoteroMark p={p} onSet={(on) => set({ zotero: on })} />
-        <button className="reading-title" onClick={onOpen}>{p.title}</button>
+        <button className="reading-title" title={p.title} onClick={onOpen}>{p.title}</button>
         <span className={`brief-mark${p.brief ? " on" : ""}`} title={p.brief ? "Audio brief ready" : "No audio brief yet"}>🎧</span>
       </div>
       <div className="reading-cite">{cite(p)}</div>

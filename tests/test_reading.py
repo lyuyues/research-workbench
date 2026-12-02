@@ -332,3 +332,10 @@ def test_arxiv_papers_get_year_and_venue(tmp_path):
     r.add({"title": "Ax", "arxiv": "2611.12605"})
     x = r.view()["papers"][0]
     assert (x["year"], x["venue"]) == ("2026", "arXiv")
+
+
+def test_paper_without_pdf_source_asks_for_a_link(tmp_path):
+    r = Reading(tmp_path)
+    r.add({"title": "Poster", "url": "https://neurips.cc/virtual/2026/poster/1"})
+    x = r.view()["papers"][0]
+    assert x["pdf_state"] == "failed" and "PDF link" in x["pdf_error"]
