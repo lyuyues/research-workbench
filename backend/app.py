@@ -203,6 +203,11 @@ class PaperUpdate(BaseModel):
     rating: int | None = Field(default=None, ge=0, le=5)  # 0 = no rating
 
 
+class BookMeta(BaseModel):
+    rating: int | None = Field(default=None, ge=0, le=5)
+    tags: list[str] | None = Field(default=None, max_length=30)
+
+
 class HighlightIn(BaseModel):
     page: int = Field(ge=0, le=5000)
     rects: list[list[float]] = Field(min_length=1, max_length=300)
@@ -830,8 +835,12 @@ def create_app(settings: Settings) -> FastAPI:
         waiting = {q["zotero_key"] for q in audiobook.queued(root) if q.get("zotero_key")}
         reqs = bookshelf.requests(root)
         live = audiobook.load_status(root)
+        mine = {x["zotero_key"]: x for x in reading.view()["papers"] if x.get("zotero_key")}
         for b in data["books"]:
             k = b["key"]
+            if (x := mine.get(k)):  # the book's reading-list entry: rating, tags, notes (same as a paper's)
+                b["paper"] = {"id": x["id"], "rating": x.get("rating") or 0, "tags": [t for t in x.get("tags") or [] if t != "book"],
+                              "notes": x["notes"] if x.get("notes_exists") else None}
             b["progress"] = ({x: live.get(x) for x in ("stage", "done", "total")}
                              if k in waiting and live.get("zotero_key") == k else None)
             b["audiobook"] = made.get(k)
@@ -841,6 +850,24 @@ def create_app(settings: Settings) -> FastAPI:
             b["error"] = reqs.get(k, {}).get("error")
             b["readable"] = bookshelf.book_file(root, k) is not None
         return data
+
+    @app.post("/api/bookshelf/{key}/meta")
+    async def bookshelf_meta(key: str, req: BookMeta) -> dict:
+        """Rate / tag a Zotero book: kept on its reading-list entry (made here if needed, tagged "book")."""
+        root = settings.audiobook_root
+        book = next((b for b in bookshelf.load(root)["books"] if b["key"] == key), None) if root else None
+        if book is None:
+            raise HTTPException(404, "not in your Zotero books")
+        x, _ = await asyncio.to_thread(reading.add, {"title": book["title"], "authors": book.get("authors") or [],
+                                                      "year": book.get("year") or "", "zotero_key": key, "source": "zotero"})
+        fields: dict = {"tags": [*(req.tags if req.tags is not None else [t for t in x.get("tags") or [] if t != "book"]), "book"]}
+        if req.rating is not None:
+            fields["rating"] = req.rating
+        try:
+            await asyncio.to_thread(reading.update, x["id"], **fields)
+        except ValueError as exc:
+            raise HTTPException(400, str(exc)) from exc
+        return {"ok": True, "id": x["id"]}
 
     @app.post("/api/bookshelf/{key}/read")
     async def bookshelf_read(key: str) -> dict:

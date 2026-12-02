@@ -1,13 +1,14 @@
 import { useState } from "react";
-import { AskContext, AudioMark, FileFolds, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { AskContext, AudioMark, FileBody, FileFolds, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
+import { Stars, Tags } from "./Reading";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
 
 interface Reading { last_read: number; att?: string; page: number | null; pages: number | null; percent: number | null }
 interface Book { key: string; title: string; authors: string[]; year: string; collections: string[]; tags: string[];
   attachment: { key?: string; format: string } | null; reading: Reading | null; audiobook: string | null; status: string | null;
-  readable?: boolean }
+  readable?: boolean; paper?: { id: string; rating: number; tags: string[]; notes: string | null } }
 interface Shelf { books: Book[]; updated: number }
 
 const RECENT_DAYS = 30;
@@ -18,7 +19,13 @@ const shelf = (b: Book) => {
   return c.split(" / ").slice(1).join(" › ") || c;
 };
 
-function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
+function BookCard({ b, allTags, onMsg, onChanged }: { b: Book; allTags: string[]; onMsg: (m: string) => void; onChanged: () => void }) {
+  const [notes, setNotes] = useState(false);
+  const meta = async (body: { rating?: number; tags?: string[] }) => {
+    const err = await postJson(`/api/bookshelf/${b.key}/meta`, body);
+    if (err) onMsg(err);
+    onChanged();
+  };
   const r = b.reading!;
   const [asked, setAsked] = useState(false);
   const [opening, setOpening] = useState(false);
@@ -49,6 +56,9 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
         <span>{r.page ? `p. ${r.page}${r.pages ? ` / ${r.pages}` : ""}` : ""}{pct !== null ? ` · ${pct}%` : ""}</span>
       </div>}
       <div className="reading-meta">
+        <Stars value={b.paper?.rating ?? 0} onChange={(n) => void meta({ rating: n })} />
+        <Tags tags={b.paper?.tags ?? []} all={allTags} onChange={(t) => void meta({ tags: t })} />
+        {b.paper?.notes && <button className={`tag-chip${notes ? " active" : ""}`} aria-pressed={notes} onClick={() => setNotes((x) => !x)}>Notes</button>}
         {b.readable && b.attachment?.format === "epub" && <a href={`/api/bookshelf/${b.key}/file`}>Download EPUB</a>}
         {!b.audiobook && (b.status ? <span>🎧 audiobook {b.status}</span> : b.attachment && (
           <button className="tag-chip" disabled={asked} onClick={async () => {
@@ -59,6 +69,7 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
         <AskContext label={`Book: ${b.title.slice(0, 50)}`} text={() => `${b.title}\n${b.authors.join("; ")}\nShelf: ${shelf(b)}\nLast opened ${new Date(r.last_read * 1000).toLocaleDateString()}, page ${r.page ?? "?"}${r.pages ? ` of ${r.pages}` : ""}`} />
         <span className="reading-added">{ago(r.last_read * 1000)}</span>
       </div>
+      {notes && b.paper?.notes && <div className="book-notes"><FileBody path={b.paper.notes} /></div>}
     </article>
   );
 }
@@ -73,6 +84,7 @@ export function Books({ onPrompt }: PanelProps) {
   // The tab is part of the address: #/books | #/books/earlier | #/books/log
   const [sub, setSub] = useSubRoute("books");
   const view: View = VIEWS.includes(sub[0] as View) ? (sub[0] as View) : "now";
+  const allTags = [...new Set((s.data?.books ?? []).flatMap((b) => b.paper?.tags ?? []))].sort((a, c) => a.localeCompare(c));
   const opened = (s.data?.books ?? []).filter((b) => b.reading).sort((a, b) => b.reading!.last_read - a.reading!.last_read);
   const cutoff = Date.now() / 1000 - RECENT_DAYS * 86400;
   const recent = opened.filter((b) => b.reading!.last_read >= cutoff);
@@ -86,7 +98,7 @@ export function Books({ onPrompt }: PanelProps) {
       {s.error && <p className="error">{s.error}</p>}
       {s.data && view === "now" && (recent.length === 0
         ? <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>
-        : <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} />)}</div>)}
+        : <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} allTags={allTags} onMsg={setMsg} onChanged={s.reload} />)}</div>)}
       {s.data && view === "earlier" && (
         <div className="book-rows">{earlier.map((b) => {
           const r = b.reading!;

@@ -519,11 +519,12 @@ export function FileFolds({ files }: { files: { name: string; path: string; mtim
   return <>{files.map((f) => (
     <details key={f.path} className="fold" onToggle={(e) => { if ((e.currentTarget as HTMLDetailsElement).open) setLoaded((x) => new Set(x).add(f.path)); }}>
       <summary>{f.name.replace(/\.md$/, "").replace(/[_-]+/g, " ")} <span className="muted small">{when(f.mtime)}</span></summary>
-      {loaded.has(f.path) && <FoldBody path={f.path} />}
+      {loaded.has(f.path) && <FileBody path={f.path} />}
     </details>))}</>;
 }
 
-function FoldBody({ path }: { path: string }) {
+/** A markdown file rendered in place (loads on mount). */
+export function FileBody({ path }: { path: string }) {
   const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
   return f.error ? <p className="error">{f.error}</p> : f.data ? <Markdown text={f.data.text} base={path} /> : <p className="muted small">…</p>;
 }

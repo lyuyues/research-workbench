@@ -95,3 +95,14 @@ def test_bookshelf_read_opens_in_reader(tmp_path):
     again = c.post("/api/bookshelf/BBBB2222/read").json()
     assert again == {"id": pid, "new": False}
     assert c.post("/api/bookshelf/ZZZZ9999/read").status_code == 404
+
+
+def test_bookshelf_rate_and_tag_a_book(tmp_path):
+    c, _ = _app(tmp_path)
+    r = c.post("/api/bookshelf/BBBB2222/meta", json={"rating": 4})
+    assert r.status_code == 200, r.text
+    c.post("/api/bookshelf/BBBB2222/meta", json={"tags": ["economics"]})
+    b = next(x for x in c.get("/api/bookshelf").json()["books"] if x["key"] == "BBBB2222")
+    assert b["paper"]["rating"] == 4 and b["paper"]["tags"] == ["economics"]   # "book" stays hidden
+    assert not any(x["id"] == b["paper"]["id"] for x in c.get("/api/reading").json()["papers"] if "book" not in x.get("tags", []))
+    assert c.post("/api/bookshelf/ZZZZ9999/meta", json={"rating": 1}).status_code == 404

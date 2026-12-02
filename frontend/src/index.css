@@ -347,6 +347,7 @@ table.sections .ask { padding: 2px 8px; }
 .reading-title:hover { color: var(--accent); }
 .reading-head .reading-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 /* Zotero's own mark (brand red, the one exception to the palette): coloured = in Zotero, grey = not */
+.book-notes { margin-top: var(--sp-3); padding-top: var(--sp-2); border-top: 1px solid var(--line); font-size: var(--fs-body); max-height: 50vh; overflow: auto; }
 .book-progress { display: flex; align-items: center; gap: var(--sp-2); margin-top: var(--sp-2); }
 .book-progress .bar { flex: 1; height: 4px; }
 .reading-head { display: flex; align-items: baseline; gap: var(--sp-2); }
