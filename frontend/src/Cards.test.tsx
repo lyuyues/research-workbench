@@ -123,7 +123,7 @@ describe("NavTree", () => {
     expect(screen.getByRole("button", { name: "Papers" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Alpha" })).toBeNull();         // Projects still closed
     expect(screen.queryByRole("button", { name: "writing" })).toBeNull();       // project views are tabs, not nav items
-    fireEvent.click(screen.getByRole("button", { name: /Projects/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Research/ }));
     fireEvent.click(screen.getByRole("button", { name: "All projects" }));
     expect(onGo).toHaveBeenCalledWith("projects");
     fireEvent.click(screen.getByRole("button", { name: "Alpha" }));

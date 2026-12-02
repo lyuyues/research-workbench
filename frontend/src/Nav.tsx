@@ -7,9 +7,8 @@ interface P { id: string; title: string }
  *  listed at the top level after the groups; a group with one visible panel shows as that panel. */
 export const NAV_GROUPS: { id: string; title: string; panels: string[]; labels?: Record<string, string> }[] = [
   { id: "g-today", title: "Today", panels: ["today"] },
-  // Projects lists the projects themselves (each opens with Overview · Story · Writing · Study data tabs).
-  { id: "g-projects", title: "Projects", panels: ["projects"] },
-  { id: "g-ideas", title: "Ideas", panels: ["ideas"] },
+  // Research: all projects, each project (Overview · Story · Writing · Study data tabs), then Ideas (projects not started).
+  { id: "g-projects", title: "Research", panels: ["projects", "ideas"] },
   { id: "g-meetings", title: "Meetings", panels: ["meetings", "weekly"] },
   { id: "g-reading", title: "Reading", panels: ["literature", "trends", "reading", "books", "audiobooks", "brain"], labels: { reading: "Papers" } },
   { id: "g-system", title: "System", panels: ["automation", "log"] },
@@ -74,8 +73,9 @@ export function NavTree({ panels, current, onGo, flat = false, badges = {}, proj
                   alert: bs.some((x) => x.alert) }} /> : null;
               })()}
             </button>
-            {isOpen && kids.map((p) => item(p, withProjects ? "All projects" : g.labels?.[p.id], true))}
+            {isOpen && withProjects && kids.filter((p) => p.id === "projects").map((p) => item(p, "All projects", true))}
             {isOpen && withProjects && projects.map(projectItem)}
+            {isOpen && kids.filter((p) => !withProjects || p.id !== "projects").map((p) => item(p, g.labels?.[p.id], true))}
           </div>
         );
       })}
