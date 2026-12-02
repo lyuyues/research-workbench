@@ -143,7 +143,7 @@ export function Literature({ onPrompt }: PanelProps) {
           {d.groups.map((g) => (
             <section key={g.title}>
               <h2 className="section-title">{groupEn(g.title)} <span className="muted small">{g.papers.length}</span></h2>
-              <div className="cards">
+              <div className="stack">
                 {g.papers.map((p) => (
                   <article key={p.line} className={`card paper ${p.read?.checked ? "is-read" : ""}`}>
                     <div className="card-head"><h3 className="paper-title">{p.read && !p.read.checked && <span className="unread-dot" title="Unread" />}{p.title}</h3></div>
