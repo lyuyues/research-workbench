@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { AskContext, FileView, Notice, Section, Toolbar, ago, postJson, useJson, when } from "./common";
+import { AskContext, FileView, Notice, PageTabs, Toolbar, ago, postJson, useJson, when } from "./common";
+import { useSubRoute } from "./route";
 import { navigate } from "./route";
 import type { PanelProps } from "./common";
 
@@ -61,42 +62,40 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
   );
 }
 
+const VIEWS = ["now", "earlier", "log"] as const;
+type View = (typeof VIEWS)[number];
+
 export function Books({ onPrompt }: PanelProps) {
   const s = useJson<Shelf>("/api/bookshelf");
   const log = useJson<{ name: string; path: string; mtime: number | null }[]>("/api/reading-log").data ?? [];
   const [open, setOpen] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  // The tab is part of the address: #/books | #/books/earlier | #/books/log
+  const [sub, setSub] = useSubRoute("books");
+  const view: View = VIEWS.includes(sub[0] as View) ? (sub[0] as View) : "now";
   const opened = (s.data?.books ?? []).filter((b) => b.reading).sort((a, b) => b.reading!.last_read - a.reading!.last_read);
   const cutoff = Date.now() / 1000 - RECENT_DAYS * 86400;
   const recent = opened.filter((b) => b.reading!.last_read >= cutoff);
   const earlier = opened.filter((b) => b.reading!.last_read < cutoff);
   return (
     <div className="books">
+      <PageTabs tabs={VIEWS} active={view} label="View" onPick={(v) => { setOpen(null); setSub(v === "now" ? [] : [v]); }}
+        labels={{ now: `Reading now ${recent.length}`, earlier: `Earlier ${earlier.length}`, log: "Reading log" }} />
       <Toolbar reload={s.reload} actions={ACTIONS} onPrompt={onPrompt} updated={s.data?.updated ? ago(s.data.updated * 1000) : undefined} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {s.error && <p className="error">{s.error}</p>}
-      {s.data && (
-        <>
-          <h2 className="section-title">Reading now <span className="muted small">opened in the last {RECENT_DAYS} days · {recent.length}</span></h2>
-          {recent.length === 0 && <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>}
-          <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} />)}</div>
-          {earlier.length > 0 && (
-            <Section id="books:earlier" title="Earlier" defaultOpen={false} note={`${earlier.length} books opened before`}>
-              <ul className="filelist">{earlier.map((b) => (
-                <li key={b.key}>{b.title} <span className="muted small">· {shelf(b)} · {b.reading!.page ? `p. ${b.reading!.page}` : ""}
-                  {b.reading!.percent !== null ? ` (${b.reading!.percent}%)` : ""} · {ago(b.reading!.last_read * 1000)}</span></li>))}
-              </ul>
-            </Section>
-          )}
-        </>
+      {s.data && view === "now" && (recent.length === 0
+        ? <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>
+        : <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} />)}</div>)}
+      {s.data && view === "earlier" && (
+        <ul className="filelist">{earlier.map((b) => (
+          <li key={b.key}>{b.title} <span className="muted small">· {shelf(b)} · {b.reading!.page ? `p. ${b.reading!.page}` : ""}
+            {b.reading!.percent !== null ? ` (${b.reading!.percent}%)` : ""} · {ago(b.reading!.last_read * 1000)}</span></li>))}
+        </ul>
       )}
-      {log.length > 0 && (
-        <Section id="books:reading-log" title="Zotero reading log" defaultOpen={false} note={`${log.length} days / weeks of highlights`}>
-          {open ? <FileView path={open} onClose={() => setOpen(null)} /> : <ul className="filelist">{log.map((f) => (
-            <li key={f.path}><button className="linkish" onClick={() => setOpen(f.path)}>{f.name}</button>
-              <span className="muted small"> · {when(f.mtime)}</span></li>))}</ul>}
-        </Section>
-      )}
+      {view === "log" && (open ? <FileView path={open} onClose={() => setOpen(null)} /> : <ul className="filelist">{log.map((f) => (
+        <li key={f.path}><button className="linkish" onClick={() => setOpen(f.path)}>{f.name}</button>
+          <span className="muted small"> · {when(f.mtime)}</span></li>))}</ul>)}
     </div>
   );
 }

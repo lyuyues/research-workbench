@@ -150,7 +150,7 @@ describe("Books", () => {
     expect(titles[0]).toBe("Signals");
     expect(screen.getByText(/p\. 5 \/ 210/)).toBeTruthy();
     expect(screen.queryByText("Never opened")).toBeNull();
-    expect(screen.getByText(/1 books opened before/)).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "Earlier 1" })).toBeTruthy();
     expect(screen.getAllByRole("button", { name: "Read here" })).toHaveLength(1);   // only books with a server copy
     expect(screen.getAllByRole("link", { name: "Open in Zotero" })[0].getAttribute("href"))
       .toBe("zotero://open-pdf/library/items/ATT00002?page=5");
