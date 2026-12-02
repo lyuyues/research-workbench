@@ -12,6 +12,20 @@
       return h.textContent.trim() && !h.closest("template,#ro-drawer") && h.offsetParent !== null;
     });
   };
+  // Opened as a page of its own (not inside the platform's frame): "‹ Research" at the top left goes back to where
+  // you came from in the platform (or its home page).
+  if (window.top === window) {
+    var back = document.createElement("a");
+    back.id = "ro-back"; back.href = "/"; back.textContent = "‹ Research";
+    back.addEventListener("click", function (e) {
+      if (document.referrer.indexOf(location.origin + "/") === 0 && history.length > 1) { e.preventDefault(); history.back(); }
+    });
+    var bcss = document.createElement("style");
+    bcss.textContent = "#ro-back{position:fixed;top:10px;left:12px;z-index:61;font:13px/1 Inter,system-ui,sans-serif;color:#6b7280;" +
+      "text-decoration:none;padding:6px 8px;border-radius:6px}#ro-back:hover{color:#2f5bd3;background:#eef1f5}" +
+      "html.ro-open #ro-back{left:" + (W + 12) + "px}";
+    document.head.appendChild(bcss); document.body.appendChild(back);
+  }
   if (heads().length < 3 || document.documentElement.scrollHeight < 2 * innerHeight) return;
 
   var css = document.createElement("style");
