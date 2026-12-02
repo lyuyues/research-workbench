@@ -79,7 +79,7 @@ export function Books({ onPrompt }: PanelProps) {
   return (
     <div className="books">
       <PageTabs tabs={VIEWS} active={view} label="View" onPick={(v) => { setSub(v === "now" ? [] : [v]); }}
-        labels={{ now: `Reading now ${recent.length}`, earlier: `Earlier ${earlier.length}`, log: "Reading log" }} />
+        labels={{ now: `Reading ${recent.length}`, earlier: `To read ${earlier.length}`, log: "Reading log" }} />
       <Toolbar reload={s.reload} actions={ACTIONS} onPrompt={onPrompt} updated={s.data?.updated ? ago(s.data.updated * 1000) : undefined} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {s.error && <p className="error">{s.error}</p>}
