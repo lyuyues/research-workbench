@@ -296,9 +296,10 @@ export function FileView({ path, anchor, onClose, onSave }: { path: string; anch
   };
   return (
     <div ref={cardRef} className={`card fileview${full ? " fileview-full" : ""}`}>
-      {/* double-click the header bar to close the file (no Close button) */}
+      {/* ▾ (the same fold mark as Section) or a double-click on the header bar closes the file */}
       <div className="card-head" onDoubleClick={(e) => { if (onClose && !full && !(e.target as HTMLElement).closest("button,a")) onClose(); }}
         title={onClose && !full ? "Double-click to close" : undefined}>
+        {onClose && !full && <button className="fv-caret" onClick={onClose} aria-label="Close" title="Close">▾</button>}
         <b className="small">{path}</b>
         {data && <span className="muted small">· {when(data.mtime)} · {mdEdit
           ? (draft === null ? "double-click or ✎ Edit to change it" : "editing · preview on the right")

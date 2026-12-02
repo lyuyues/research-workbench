@@ -541,6 +541,10 @@ code, .md code, .md-inline code, .check code { white-space: normal; overflow-wra
 .audio-dock audio { height: 34px; flex: 2 1 260px; min-width: 0; }
 .audio-dock .ab-controls { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .fileview .fv-full { margin-left: auto; }
+.fileview:not(.fileview-full) > .card-head:has(.fv-caret) { cursor: pointer; border-radius: 6px; margin: -4px -6px 0; padding: 4px 6px; }
+.fileview:not(.fileview-full) > .card-head:has(.fv-caret):hover { background: var(--tool); }
+.fv-caret { background: none; border: 0; padding: 0 2px; color: var(--muted); font-size: 12px; cursor: pointer; }
+.fv-caret:hover { color: var(--accent); }
 .annot-block { margin: 6px 0; padding: 2px 8px; border-radius: 8px; cursor: text; }
 .annot-block:hover { background: color-mix(in srgb, var(--accent) 5%, transparent); }
 .annot-block.answered { border-left: 3px solid var(--ok, #2e9d5b); }
