@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ProjectLinksInline, ReplyableNote, SortableCards, resetCardOrder } from "./Cards";
-import { AskContext, CheckItem, Inline, Markdown, Notice, Toolbar, ago, postJson, useJson } from "./common";
+import { ProjectLinksInline, ReplyableNote } from "./Cards";
+import { AskContext, CheckItem, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { useSubRoute } from "./route";
 import type { Check, PanelProps } from "./common";
 import { TimelineSection } from "./Timeline";
 import { QuestionsCard } from "./Annotations";
@@ -11,7 +12,6 @@ interface Daily { available: boolean; path: string; mtime: number; today: string
 interface Tasks { dashboard: { header: string[]; rows: string[][] }; updated: string | null; mtime: number;
   groups: { title: string; milestones: { title: string; status: string | null; date: string | null; items: Check[] }[] }[] }
 
-const LAYOUT_KEY = "cardOrder:today";
 /** Priority as a small dot in front of the task: 🔴 red, 🟡 yellow, 🔵 (low) none; the emoji is dropped from the text. */
 const prioOf = (text: string, ms?: string | null): "red" | "yellow" | null =>
   text.includes("🔴") || ms === "🔴" ? "red" : text.includes("🟡") || ms === "🟡" ? "yellow" : null;
@@ -108,7 +108,12 @@ function AddOwnTask({ onAdd }: { onAdd: (t: string) => Promise<void> }) {
 }
 
 export function Today({ onAsk, onPrompt, onReply, onRun }: PanelProps) {
-  const [layout, setLayout] = useState(0);
+  // Tabs (part of the address, #/today/<tab>): what to do today · habits · questions waiting for you · timeline
+  const [sub, setSub] = useSubRoute("today");
+  const TABS = ["today", "habits", "questions", "timeline"] as const;
+  const tab: (typeof TABS)[number] = (TABS as readonly string[]).includes(sub[0] ?? "") ? sub[0] as (typeof TABS)[number] : "today";
+  const TAB_OF: Record<string, (typeof TABS)[number]> = { tasks: "today", urgent: "today", "claude-note": "today", habits: "habits",
+    questions: "questions", timeline: "timeline", focus: "timeline" };
   const daily = useJson<Daily>("/api/daily");
   const tasks = useJson<Tasks>("/api/tasks");
   const annot = useJson<{ blocks: unknown[]; pending: number }>("/api/annotations");
@@ -153,13 +158,15 @@ export function Today({ onAsk, onPrompt, onReply, onRun }: PanelProps) {
 
   return (
     <div className="today">
+      <PageTabs tabs={TABS.filter((t) => t !== "questions" || (annot.data?.blocks?.length ?? 0) > 0)} active={tab} label="Today"
+        onPick={(t) => setSub(t === "today" ? [] : [t])}
+        labels={{ today: "Today", habits: "Habits", questions: `Questions ${annot.data?.blocks?.length ?? 0}`, timeline: "Timeline" }} />
       <Toolbar reload={reload} actions={ACTIONS} onPrompt={onRun ?? onPrompt}>
         {d && d.entries.length > 1 && (
           <select value={pick} onChange={(e) => setPick(Number(e.target.value))} aria-label="Day">
             {d.entries.map((e, i) => <option key={e.date} value={i}>{e.title}</option>)}
           </select>
         )}
-        <button className="linkish small" title="Put the cards back in their default order" onClick={() => { resetCardOrder(LAYOUT_KEY); setLayout((n) => n + 1); }}>Reset layout</button>
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {daily.error && <p className="error">{daily.error}</p>}
@@ -261,7 +268,10 @@ export function Today({ onAsk, onPrompt, onReply, onRun }: PanelProps) {
               </div>
             </section>) });
         }
-        return <SortableCards key={layout} storageKey={LAYOUT_KEY} items={cards} />;
+        const shown = cards.filter((c) => TAB_OF[c.id] === tab);
+        return <>
+          <div className={tab === "today" ? "cards" : "stack"}>{shown.map((c) => <div key={c.id} className={c.wide ? "wide" : ""}>{c.node}</div>)}</div>
+        </>;
       })()}
     </div>
   );
