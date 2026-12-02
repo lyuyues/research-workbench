@@ -57,19 +57,19 @@ describe("Audiobooks", () => {
     expect(await screen.findByText("Market Signaling")).toBeTruthy();
     expect(screen.getByText(/Michael Spence · 16 episodes · 3.8 h/)).toBeTruthy();
     expect(screen.queryByText(/converting 1\/2/)).toBeNull();
-    const buttons = screen.getAllByRole("button", { name: "Copy link" });
-    expect(buttons.length).toBe(2); // the tab's all-in-one feed + its book
-    fireEvent.click(buttons[1]);
+    expect(screen.getByRole("button", { name: "Copy podcast link (all books)" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("button", { name: "Copy link" }));   // the book's own feed
     await screen.findByText("Copied ✓");
     expect(writeText).toHaveBeenCalledWith("https://h/podcast/T/book/b.xml");
-    fireEvent.click(screen.getByRole("tab", { name: "Paper briefs 1" }));
-    expect(screen.getByText(/converting 1\/2/)).toBeTruthy();
+    fireEvent.click(screen.getByRole("tab", { name: "Paper briefs 2" }));
+    expect(screen.getByRole("button", { name: /Lilo/ })).toBeTruthy();   // briefs listed directly, no book wrapper
+    expect(screen.queryByText("Paper briefs", { selector: ".ab-title" })).toBeNull();
   });
   it("falls back to a selectable URL when the clipboard is blocked", async () => {
     vi.stubGlobal("fetch", fetchMock());
     Object.defineProperty(navigator, "clipboard", { value: { writeText: async () => { throw new Error("no"); } }, configurable: true });
     render(<Audiobooks />);
-    fireEvent.click((await screen.findAllByRole("button", { name: "Copy link" }))[0]);
+    fireEvent.click(await screen.findByRole("button", { name: "Copy podcast link (all books)" }));
     expect(((await screen.findByLabelText("Feed URL")) as HTMLInputElement).value).toBe("https://h/podcast/T/feed.xml");
   });
 });

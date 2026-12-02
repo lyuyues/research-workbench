@@ -7,7 +7,6 @@ import type { Book, Chapter, Progress } from "./AudioDock";
 
 interface Overview { feeds: { books?: string | null; research?: string | null }; books: Book[] }
 
-const FEED_LABEL = { books: "Books · private", research: "Research · shareable" } as const;
 
 /** Copies a feed URL; if the clipboard API is unavailable, shows the URL to copy by hand. */
 function CopyLink({ url, label = "Copy link" }: { url: string; label?: string }) {
@@ -53,26 +52,35 @@ export function Audiobooks() {
     if (b) setTab(b.feed === "research" ? "research" : "books");
     if (b) { setOpen((o) => ({ ...o, [slug]: true })); resume(b); }
   };
-  const count = (f: "books" | "research") => data.books.filter((b) => b.feed === f).length;
+  const count = (f: "books" | "research") => f === "research"
+    ? data.books.filter((b) => b.feed === f).reduce((n, b) => n + b.chapters.length, 0) : data.books.filter((b) => b.feed === f).length;
+  const episodes = (b: Book) => (
+    <ol className="ab-eps">
+      {b.chapters.map((c) => {
+        const cur = playing?.slug === b.slug && playing.file === c.file;
+        return (
+          <li key={c.file} className={cur ? "current" : ""}>
+            <button className="ab-ep" disabled={!c.ready} onClick={() => play(b, c)}>
+              <span className="ab-n">{cur ? "♪" : c.n}</span>
+              <span className="ab-ep-title">{c.title}</span>
+              <span className="muted small">{c.ready ? mmss(c.duration) : "…"}</span>
+            </button>
+          </li>
+        );
+      })}
+    </ol>
+  );
   return (
     <div className="audiobooks">
       <PageTabs tabs={["books", "research", "mine"] as const} active={tab} onPick={setTab} label="Audiobooks"
         labels={{ books: `Audiobooks ${count("books")}`, research: `Paper briefs ${count("research")}`, mine: "My books" }} />
       {tab === "mine" ? <MyBooks onListen={listenTo} /> : <>
       <div className="toolbar">
-        <span className="muted small">
-          Podcast app → Library → ⋯ → Follow a Show by URL → paste. Episodes remember where you stopped.
-        </span>
+        {data.feeds[tab] ? <CopyLink url={data.feeds[tab]!} label={tab === "books" ? "Copy podcast link (all books)" : "Copy podcast link (all briefs)"} />
+          : <span className="muted small">no feed token</span>}
         <span className="toolbar-end"><button className="refresh-btn" onClick={reload} title="Refresh" aria-label="Refresh">↻</button></span>
       </div>
-      <section className="card ab-all">
-        <div className="card-head"><h2>All-in-one feeds</h2></div>
-        <p className="muted small">New books appear here automatically. Each book is a season.</p>
-        <div className="ab-row">
-          <span>{tab === "books" ? "the user's Audiobooks" : "the user's Research Briefs"} <span className="muted small">· {FEED_LABEL[tab]}</span></span>
-          {data.feeds[tab] ? <CopyLink url={data.feeds[tab]!} /> : <span className="muted small">no token</span>}
-        </div>
-      </section>
+      {tab === "research" ? data.books.filter((b) => b.feed === "research").map((b) => <div key={b.slug}>{episodes(b)}</div>) :
       <section>
           <ul className="ab-list">
             {data.books.filter((b) => b.feed === tab).map((b) => (
@@ -97,26 +105,11 @@ export function Audiobooks() {
                   </button>
                   {b.feed_url && <CopyLink url={b.feed_url} />}
                 </div>
-                {open[b.slug] && (
-                  <ol className="ab-eps">
-                    {b.chapters.map((c) => {
-                      const cur = playing?.slug === b.slug && playing.file === c.file;
-                      return (
-                        <li key={c.file} className={cur ? "current" : ""}>
-                          <button className="ab-ep" disabled={!c.ready} onClick={() => play(b, c)}>
-                            <span className="ab-n">{cur ? "♪" : c.n}</span>
-                            <span className="ab-ep-title">{c.title}</span>
-                            <span className="muted small">{c.ready ? mmss(c.duration) : "…"}</span>
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ol>
-                )}
+                {open[b.slug] && episodes(b)}
               </li>
             ))}
           </ul>
-      </section>
+      </section>}
       {count(tab) === 0 && <p className="muted">No audiobooks yet — pick one under “My books”.</p>}
       </>}
     </div>
