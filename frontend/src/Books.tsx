@@ -88,10 +88,18 @@ export function Books({ onPrompt }: PanelProps) {
         ? <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>
         : <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} />)}</div>)}
       {s.data && view === "earlier" && (
-        <ul className="filelist">{earlier.map((b) => (
-          <li key={b.key}>{b.title} <span className="muted small">· {shelf(b)} · {b.reading!.page ? `p. ${b.reading!.page}` : ""}
-            {b.reading!.percent !== null ? ` (${b.reading!.percent}%)` : ""} · {ago(b.reading!.last_read * 1000)}</span></li>))}
-        </ul>
+        <div className="book-rows">{earlier.map((b) => {
+          const r = b.reading!;
+          return (
+            <div key={b.key} className="book-row">
+              <span className="book-row-title" title={b.title}>{b.title}</span>
+              <span className="muted">{shelf(b)}</span>
+              <span className="book-row-progress" title={r.page ? `p. ${r.page}` : ""}>
+                {r.percent !== null ? <><span className="bar"><span style={{ width: `${Math.max(2, r.percent)}%` }} /></span>{Math.round(r.percent)}%</>
+                  : r.page ? `p. ${r.page}` : ""}</span>
+              <span className="muted">{ago(r.last_read * 1000)}</span>
+            </div>);
+        })}</div>
       )}
       {view === "log" && (open ? <FileView path={open} onClose={() => setOpen(null)} /> : <ul className="filelist">{log.map((f) => (
         <li key={f.path}><button className="linkish" onClick={() => setOpen(f.path)}>{f.name}</button>
