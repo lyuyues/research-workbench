@@ -42,7 +42,7 @@ export function SystemLog() {
             </button>
           ))}
         </div>
-        <button onClick={load}>Refresh</button>
+        <span className="toolbar-end"><button className="refresh-btn" onClick={load} title="Refresh" aria-label="Refresh">↻</button></span>
       </div>
       {shown.length === 0 && <p className="muted">No entries.</p>}
       <ol className="oplog">

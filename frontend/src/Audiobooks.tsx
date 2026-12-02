@@ -63,7 +63,7 @@ export function Audiobooks() {
         <span className="muted small">
           Podcast app → Library → ⋯ → Follow a Show by URL → paste. Episodes remember where you stopped.
         </span>
-        <button onClick={reload}>Refresh</button>
+        <span className="toolbar-end"><button className="refresh-btn" onClick={reload} title="Refresh" aria-label="Refresh">↻</button></span>
       </div>
       <section className="card ab-all">
         <div className="card-head"><h2>All-in-one feeds</h2></div>

@@ -53,7 +53,7 @@ export function Automation() {
     <div className="automation">
       <div className="toolbar">
         <span className="muted small">Server jobs run on the server (times in its RP_TZ). Refreshes every 30 s.</span>
-        <button onClick={load}>Refresh</button>
+        <span className="toolbar-end"><button className="refresh-btn" onClick={load} title="Refresh" aria-label="Refresh">↻</button></span>
       </div>
       {notice && <p className="small" role="status">{notice}</p>}
 

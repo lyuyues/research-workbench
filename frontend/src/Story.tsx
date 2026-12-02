@@ -527,7 +527,7 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
         <button aria-label="Zoom in" onClick={() => zoomBy(1.2)}>+</button>
         <button title="Show the whole canvas" onClick={() => fitTo("all")}>Fit</button>
         <button title="Fit the width" onClick={() => fitTo("width")}>Fit width</button>
-        <button onClick={load}>Refresh</button>
+        <span className="toolbar-end"><button className="refresh-btn" onClick={load} title="Refresh" aria-label="Refresh">↻</button></span>
         <span className="muted small">{saving ? "Saving…" : canvas ? `v${canvas.version} · ${canvas.file}` : ""}</span>
       </div>
 

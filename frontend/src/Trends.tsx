@@ -148,13 +148,13 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
       <PageTabs tabs={["Feed", "Saved", "Settings"] as const} active={settings ? "Settings" : showSaved ? "Saved" : "Feed"} label="View"
         labels={{ Saved: `★ Saved ${saved?.length ?? 0}` }}
         onPick={(t) => { setSettings(t === "Settings"); setShowSaved(t === "Saved"); }} />
-      <Toolbar reload={v.reload} actions={ACTIONS} onPrompt={onPrompt} updated={d?.generated ? ago(d.generated) : undefined}>
+      <Toolbar reload={v.reload} actions={ACTIONS} onPrompt={onPrompt} updated={d?.generated ? ago(d.generated) : undefined}
+        onRefresh={fetchNow} refreshTitle="Fetch the feed now">
         {d && d.days.length > 0 && (
           <select aria-label="Day" value={d.day ?? ""} onChange={(e) => setDay(e.target.value)}>
             {d.days.map((x) => <option key={x} value={x}>{x}</option>)}
           </select>
         )}
-        <button onClick={fetchNow}>Fetch now</button>
       </Toolbar>
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {v.error && <p className="error">{v.error}</p>}
@@ -167,7 +167,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
             node: <div>{x.day && <div className="muted small saved-day">from {x.day} · saved {ago(x.saved_at)}</div>}{card(x)}</div> }))} />
         </section>
       )}
-      {!showSaved && d && !d.day && <p className="muted">No trends yet. The feed is fetched daily at 6:30 — or press “Fetch now”.</p>}
+      {!showSaved && d && !d.day && <p className="muted">No trends yet. The feed is fetched daily at 6:30 — or press ↻.</p>}
       {!showSaved && d && d.day && (
         <>
           <p className="muted small">{d.items.length} new items

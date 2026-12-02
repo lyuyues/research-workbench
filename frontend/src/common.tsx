@@ -462,9 +462,9 @@ export function useAgentChips(actions: [string, string][], onPrompt?: (t: string
 /** The one panel header row: primary action(s) first, then the panel's filters, then "updated …" at the right end.
  *  No refresh button: the data reloads when the page opens, when the window comes back into focus, and every
  *  3 minutes. Agent shortcuts (`actions`) go to the agent column as chips. Same place in every panel. */
-export function Toolbar({ reload, actions, onPrompt, primary, updated, children }: {
+export function Toolbar({ reload, actions, onPrompt, primary, updated, onRefresh, refreshTitle, children }: {
   reload: () => void; actions?: [string, string][]; onPrompt?: (t: string) => void; primary?: React.ReactNode;
-  updated?: string; children?: React.ReactNode;
+  updated?: string; onRefresh?: () => void; refreshTitle?: string; children?: React.ReactNode;
 }) {
   const live = useRef({ reload, onPrompt });
   live.current = { reload, onPrompt };
@@ -479,7 +479,8 @@ export function Toolbar({ reload, actions, onPrompt, primary, updated, children 
     <div className="toolbar">
       {primary}
       {children}
-      {updated && <span className="toolbar-end muted small">updated {updated}</span>}
+      {(updated || onRefresh) && <span className="toolbar-end muted small">{updated && <>updated {updated}</>}
+        {onRefresh && <button className="refresh-btn" onClick={onRefresh} title={refreshTitle ?? "Fetch new data now"} aria-label={refreshTitle ?? "Fetch new data now"}>↻</button>}</span>}
     </div>
   );
 }
