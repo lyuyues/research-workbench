@@ -404,7 +404,7 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                   </ul>
                 </section>) });
             }
-            return <div className="cards">{cards.map((c) => <div key={c.id} className={c.wide ? "wide" : ""}>{c.node}</div>)}</div>;
+            return <div className="stack">{cards.map((c) => <div key={c.id}>{c.node}</div>)}</div>;
           })()}
         </>
       )}
