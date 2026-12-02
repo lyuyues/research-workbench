@@ -147,7 +147,7 @@ export function Trends({ onAsk, onPrompt, onReply }: PanelProps) {
 
   return (
     <div className="trends">
-      <Toolbar reload={v.reload} actions={ACTIONS} onPrompt={onPrompt}>
+      <Toolbar reload={v.reload} actions={ACTIONS} onPrompt={onPrompt} updated={d?.generated ? ago(d.generated) : undefined}>
         {d && d.days.length > 0 && (
           <select aria-label="Day" value={d.day ?? ""} onChange={(e) => setDay(e.target.value)}>
             {d.days.map((x) => <option key={x} value={x}>{x}</option>)}
@@ -174,7 +174,7 @@ export function Trends({ onAsk, onPrompt, onReply }: PanelProps) {
       {!showSaved && d && !d.day && <p className="muted">No trends yet. The feed is fetched daily at 6:30 — or press “Fetch now”.</p>}
       {!showSaved && d && d.day && (
         <>
-          <p className="muted small">{d.items.length} new items · fetched {d.generated ? ago(d.generated) : "?"}
+          <p className="muted small">{d.items.length} new items
             {!d.summarized && " · Chinese summaries not written yet"}
             {d.errors.length > 0 && <span title={d.errors.map((e) => `${e.source}: ${e.error}`).join("\n")}> · {d.errors.length} source(s) failed</span>}</p>
           {d.headline && <section className="card"><h3>Today's headline</h3><p>{d.headline}</p></section>}

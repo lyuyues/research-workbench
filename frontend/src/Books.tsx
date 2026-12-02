@@ -71,13 +71,11 @@ export function Books({ onAsk, onPrompt }: PanelProps) {
   const earlier = opened.filter((b) => b.reading!.last_read < cutoff);
   return (
     <div className="books">
-      <Toolbar reload={s.reload} actions={ACTIONS} onPrompt={onPrompt} />
+      <Toolbar reload={s.reload} actions={ACTIONS} onPrompt={onPrompt} updated={s.data?.updated ? ago(s.data.updated * 1000) : undefined} />
       <Notice msg={msg} onClear={() => setMsg(null)} />
       {s.error && <p className="error">{s.error}</p>}
       {s.data && (
         <>
-          <p className="muted small">From Zotero (books under “6. BOOKS” and book items): the ones you opened most recently, with the page
-            Zotero remembers. The Mac updates this every 10 minutes{s.data.updated ? ` · last update ${ago(s.data.updated * 1000)}` : ""}.</p>
           <h2 className="section-title">Reading now <span className="muted small">opened in the last {RECENT_DAYS} days · {recent.length}</span></h2>
           {recent.length === 0 && <p className="muted">No book opened in Zotero in the last {RECENT_DAYS} days.</p>}
           <div className="cards">{recent.map((b) => <BookCard key={b.key} b={b} onMsg={setMsg} onAsk={onAsk} />)}</div>
