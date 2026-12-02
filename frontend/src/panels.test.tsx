@@ -177,7 +177,7 @@ describe("Meetings", () => {
     const onPrompt = vi.fn();
     render(<Meetings onAsk={() => {}} onPrompt={onPrompt} />);
     expect(await screen.findByRole("tab", { name: "Group meeting" })).toBeTruthy();
-    expect(await screen.findByText("*Progress* hi the advisor")).toBeTruthy();   // advisor tab first
+    expect(await screen.findByText(/hi the advisor/)).toBeTruthy();   // advisor tab first; the Slack message renders in place
     fireEvent.click(screen.getByRole("button", { name: "Cancelled → Slack update" }));
     expect(onPrompt.mock.calls[0][0]).toMatch(/2026-11-13_slack\.md/);
     expect(screen.queryByLabelText("New question")).toBeNull();   // questions card removed

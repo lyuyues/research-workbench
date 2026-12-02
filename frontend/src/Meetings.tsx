@@ -44,19 +44,6 @@ export const PROMPTS = {
     `tick the questions in meetings/questions.md that were discussed, and add a short entry to the Progress Log. Report what you added.`,
 };
 
-function SlackMessage({ path }: { path: string }) {
-  const f = useJson<{ text: string }>(`/api/file?path=${encodeURIComponent(path)}`);
-  const [copied, setCopied] = useState(false);
-  if (!f.data) return null;
-  return (
-    <div className="slack">
-      <div className="card-head"><b className="small">Slack message</b>
-        <button className="ask small" onClick={() => { void navigator.clipboard?.writeText(f.data!.text); setCopied(true); }}>{copied ? "Copied" : "Copy"}</button></div>
-      <pre className="transcript">{f.data.text}</pre>
-    </div>
-  );
-}
-
 type ActionGroup = MeetingsView["action_items"][number];
 const shortDate = (iso: string) => new Date(`${iso}T12:00:00`).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 
@@ -238,24 +225,39 @@ function RecapBar({ s, kind, onEdit, editing, onOpen, onPushed, onError }: { s: 
   );
 }
 
-function NotesEditor({ kind, day, path, which = "notes", onSaved, onError }: { kind: Kind; day: string; path?: string; which?: Which; onSaved: () => void; onError: (m: string) => void }) {
-  const [base, setBase] = useState<string | null>(path ? null : "");
+/** A meeting file shown as text; double-click to edit in place. Saves itself 1.5 s after you stop typing
+ *  (conflict-checked; every save is also a git version on the server). "Revert" puts back the text it had when opened. */
+function EditDoc({ kind, day, which, path, onError }: { kind: Kind; day: string; which: Which; path: string; onError: (m: string) => void }) {
+  const [orig, setOrig] = useState<string | null>(null);
+  const [base, setBase] = useState("");
   const [text, setText] = useState("");
+  const [editing, setEditing] = useState(false);
+  const [state, setState] = useState<"" | "saving" | "saved">("");
   useEffect(() => {
-    if (!path) { setBase(""); setText(""); return; }
     fetch(`/api/file?path=${encodeURIComponent(path)}`).then((r) => (r.ok ? r.json() : { text: "" }))
-      .then((j: { text: string }) => { setBase(j.text); setText(j.text); }, () => setBase(""));
+      .then((j: { text: string }) => { setOrig(j.text); setBase(j.text); setText(j.text); }, () => setOrig(""));
   }, [path]);
-  if (base === null) return <p className="muted small">Loading…</p>;
-  const save = async () => {
-    const err = await postJson("/api/meetings/notes", { kind, date: day, text, expect: base, which });
-    if (err) onError(err); else { setBase(text); onSaved(); }
+  const save = async (t: string, expect: string) => {
+    setState("saving");
+    const err = await postJson("/api/meetings/notes", { kind, date: day, text: t, expect, which });
+    if (err) { onError(err); setState(""); } else { setBase(t); setState("saved"); }
   };
+  useEffect(() => {
+    if (orig === null || text === base) return;
+    const t = window.setTimeout(() => void save(text, base), 1500);
+    return () => window.clearTimeout(t);
+  }, [text, base]);  // eslint-disable-line react-hooks/exhaustive-deps
+  if (orig === null) return <p className="muted small">…</p>;
   return (
-    <div className="reply">
-      <textarea rows={16} value={text} onChange={(e) => setText(e.target.value)} aria-label={`${kind} ${which}`}
-        placeholder={which === "notes" ? "Paste the Zoom summary or write your notes (markdown)…" : `Write the ${which} (markdown)…`} />
-      <button onClick={save} disabled={!text.trim() || text === base}>Save {which}</button>
+    <div className="edit-doc">
+      <div className="mini-head">{which}
+        {state && <span className="muted"> · {state}</span>}
+        {text !== orig && <button className="linkish small" onClick={() => setText(orig)} title="Put back the text from when you opened it">Revert</button>}
+        {which === "slack" && <button className="linkish small" onClick={() => void navigator.clipboard?.writeText(text)}>Copy</button>}</div>
+      {editing
+        ? <textarea autoFocus value={text} rows={Math.min(30, Math.max(6, text.split("\n").length + 1))} aria-label={`${which} ${day}`}
+            onChange={(e) => setText(e.target.value)} onBlur={() => setEditing(false)} />
+        : <div onDoubleClick={() => setEditing(true)} title="Double-click to edit"><Markdown text={text} base={path} /></div>}
     </div>
   );
 }
@@ -267,13 +269,9 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
   const tab: Kind | "actions" = sub[0] === "group" || sub[0] === "actions" ? sub[0] : "advisor";
   const [open, setOpen] = useState<string | null>(null);
   const [recap, setRecap] = useState<{ kind: Kind; date: string } | null>(null);
-  const [notes, setNotesRaw] = useState<{ kind: Kind; which: Which } | null>(null);
-  const toggle = (kind: Kind, which: Which) => setNotesRaw((n) => (n?.kind === kind && n.which === which ? null : { kind, which }));
-  const isOpen = (kind: Kind, which: Which) => notes?.kind === kind && notes.which === which;
   const [seen, setSeen] = useState<Set<string>>(new Set());   // history folds opened so far (their files load then)
   const [msg, setMsg] = useState<string | null>(null);
   const d = m.data;
-  const file = (label: string, path?: string) => path && <button key={label} className="linkish" onClick={() => setOpen(path)}>{label}</button>;
 
   return (
     <div className="meetings">
@@ -310,15 +308,11 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                 <section className="card meeting">
                   <div className="card-head"><h2>Next meeting</h2><span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span></div>
                   <p className="small"><b>{fmt(v.next)}</b> <span className="muted">· {until(v.next, d.now)}{k === "advisor" ? " · 1 hour, may be cancelled" : " · 2 slides + speaking notes"}</span></p>
-                  <div className="small files-row">{file("Slides", c.files.slides)}{file("Notes", c.files.notes)}
-                    {v.last && <span className="muted"> · last: {v.last}</span>}</div>
+                  {v.last && <div className="small muted">last: {v.last}</div>}
                   <div className="toolbar">
                     <button className="quick" onClick={() => onPrompt(k === "advisor" ? PROMPTS.advisor(v.next_date, v.last) : PROMPTS.group(v.next_date))}>
                       {c.files.slides ? "Update slides" : "Prepare slides"}</button>
                     {k === "advisor" && <button className="quick" onClick={() => onPrompt(PROMPTS.slack(v.next_date))}>Cancelled → Slack update</button>}
-                    <button onClick={() => toggle(k, "notes")}>{isOpen(k, "notes") ? "Close notes" : "Notes"}</button>
-                    {c.files.slides && <button onClick={() => toggle(k, "slides")}>{isOpen(k, "slides") ? "Close slides" : "Edit slides"}</button>}
-                    {c.files.slack && <button onClick={() => toggle(k, "slack")}>{isOpen(k, "slack") ? "Close Slack" : "Edit Slack"}</button>}
                     {(c.files.notes || c.recap === "reviewed") && <button className="quick" onClick={() => onPrompt(PROMPTS.notes(k, v.next_date))}>Process notes → tasks</button>}
                   </div>
                   {(() => {
@@ -333,9 +327,8 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                       </div>
                     );
                   })()}
-                  {c.files.slack && <SlackMessage path={c.files.slack} />}
-                  {notes?.kind === k && <NotesEditor key={notes.which} kind={k} day={v.next_date} which={notes.which} path={c.files[notes.which]}
-                    onError={setMsg} onSaved={() => { setMsg(`Saved ${notes.which}.`); m.reload(); }} />}
+                  {(["slides", "slack", "notes"] as Which[]).filter((w) => c.files[w]).map((w) => (
+                    <EditDoc key={`${c.date}-${w}`} kind={k} day={v.next_date} which={w} path={c.files[w]!} onError={setMsg} />))}
                 </section>) });
             }
             const isDone = (g: ActionGroup) => g.items.length > 0 && g.items.every((i) => i.checked);
@@ -363,8 +356,9 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
                         {s.files.recap && <button className="tag-chip" onClick={() => setRecap({ kind: k, date: s.date })}>Open recap</button>}
                         {s.files.zoom && <button className="tag-chip" onClick={() => setOpen(s.files.zoom!)}>Zoom summary</button>}
                       </div>
-                      {seen.has(`${k}/${s.date}`) && (["recap", "notes", "slides", "slack"] as const).filter((w) => s.files[w]).map((w) => (
-                        <div key={w}><div className="mini-head">{w}</div><FileBody path={s.files[w]!} /></div>))}
+                      {seen.has(`${k}/${s.date}`) && s.files.recap && <div><div className="mini-head">recap</div><FileBody path={s.files.recap} /></div>}
+                      {seen.has(`${k}/${s.date}`) && (["notes", "slides", "slack"] as Which[]).filter((w) => s.files[w]).map((w) => (
+                        <EditDoc key={w} kind={k} day={s.date} which={w} path={s.files[w]!} onError={setMsg} />))}
                     </details>
                   ))}
                 </section>) });
