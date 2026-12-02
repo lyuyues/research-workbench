@@ -67,7 +67,9 @@ h1, h2, h3 { letter-spacing: -0.015em; }
 .card { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; min-width: 0; }
 .card-head { display: flex; align-items: center; gap: 8px; }
 .card-head h2 { font-size: 17px; margin: 0; }
-.card-head .ask { margin-left: auto; }
+.card-head .ask:not(.ask + .ask) { margin-left: auto; }   /* actions sit together at the right end, not spread out */
+.card-head a.ask { border-color: transparent; color: var(--muted); }   /* links (↗) read as links; only actions look like buttons */
+.card-head a.ask:hover { color: var(--accent); }
 .badge { background: var(--accent); color: var(--bg); border-radius: 999px; font-size: 11px; padding: 1px 8px; font-weight: 600; }
 .save-star { flex: none; border: 0; background: none; font-size: 22px; line-height: 1; padding: 4px 6px; margin: -4px -6px 0 0;
   color: var(--muted); cursor: pointer; min-width: 36px; min-height: 36px; }
@@ -96,6 +98,15 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .subnav.sub2 button { border-radius: 6px; padding: 3px 10px; font-size: 13px; }
 .subnav.sub2 button.active { background: var(--user); color: var(--accent); border-color: var(--accent); }
 .project-files { margin-bottom: 16px; }
+/* Child inclusion (status line in each child README): coloured underline; excluded children are struck through */
+.subnav button.inc-in, .inc-legend i.inc-in { box-shadow: inset 0 -3px 0 #2e9d5b; }
+.subnav button.inc-pilot, .inc-legend i.inc-pilot { box-shadow: inset 0 -3px 0 #d99a1e; }
+.subnav button.inc-out { text-decoration: line-through; opacity: .6; }
+.inc-legend { align-self: center; margin-left: 8px; white-space: nowrap; }
+.inc-legend i { display: inline-block; width: 14px; height: 10px; margin: 0 2px 0 8px; vertical-align: middle; }
+.inc-legend i.inc-out { box-shadow: inset 0 -3px 0 var(--muted); }
+/* a header / label that explains itself on hover (no visible mark) */
+.hint { cursor: help; }
 .report-frame { width: 100%; height: 80vh; border: 0; margin-top: 8px; }
 .files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; }
 .file a { color: var(--accent); text-decoration: none; word-break: break-all; }
@@ -639,6 +650,13 @@ button.tag { cursor: pointer; }
 .layout.immersive .drawer-toggle { display: block; position: fixed; right: 16px; bottom: 16px; z-index: 41; background: var(--accent);
   color: var(--bg); border: 0; border-radius: 999px; padding: 8px 16px; }
 .layout.immersive .drawer-hide { display: inline-block; }
+/* Agent edge handle: a tab on the border line; the arrow points the way it will move (› hide, ‹ show). Drag the border to resize. */
+.layout.agent-off { grid-template-columns: var(--nav-w, 180px) minmax(0, 1fr) 18px; }
+.layout.agent-off .agent > * { display: none; }
+.agent-edge { position: absolute; top: 50%; right: calc(var(--agent-w, 380px) - 8px); z-index: 6; width: 16px; height: 56px; margin-top: -28px;
+  padding: 0; border: 1px solid var(--line); border-radius: 6px; background: var(--tool); color: var(--muted); font-size: 14px; line-height: 1; }
+.agent-edge:hover { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.agent-edge.off { right: 10px; }   /* same tab, on the border of the 18px strip, arrow flipped */
 .brain-frame { flex: 1; width: 100%; height: 100%; border: 0; display: block; background: #000; }
 
 /* Ideas panel: backbone banner, main groups as columns, other groups as compact rows */

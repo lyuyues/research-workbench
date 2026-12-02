@@ -16,11 +16,19 @@
     --sc-flow: #1c2740;
   }
 }
-.story.full { position: fixed; inset: 0; z-index: 50; height: 100dvh; padding: 10px 12px; box-sizing: border-box; background: var(--bg); }
-/* keep the agent column (desktop) / the agent drawer + its button (narrow screens, z 10–11) usable */
-.story.full.with-agent { right: var(--agent-w, 380px); z-index: 9; border-right: 1px solid var(--line); }
-@media (max-width: 900px) { .story.full.with-agent { right: 0; border-right: 0; } }
+.story.full { position: fixed; inset: 0; z-index: 9; height: 100dvh; padding: 10px 12px; box-sizing: border-box; background: var(--bg); }
+/* the agent column stays beside it unless hidden at the edge handle; on narrow screens the agent drawer slides over it */
+.layout:not(.agent-off):not(.readonly) .story.full { right: var(--agent-w, 380px); border-right: 1px solid var(--line); }
+.layout.agent-off .story.full { right: 18px; }
+@media (max-width: 900px) { .layout .story.full { right: 0; border-right: 0; } }
 .story-bar { flex-wrap: wrap; align-items: center; }
+/* The editing toolbar is for full screen only; the in-page canvas is a view (pan / zoom, corner icon → full screen) */
+.story:not(.full) .story-bar { display: none; }
+/* Full screen: the toolbar tucks away above the canvas (a thin strip stays); move the mouse to the top edge to bring it back */
+.story.full .story-bar { position: absolute; top: 0; left: 0; right: 0; z-index: 6; margin: 0; padding: 8px 12px; background: var(--bg);
+  border-bottom: 1px solid var(--line); transform: translateY(calc(-100% + 6px)); transition: transform .2s; }
+.story.full .story-bar:hover, .story.full .story-bar:focus-within { transform: none; }
+.story.full .story-bar > .muted { display: none; }
 .story-bar .sep { width: 1px; align-self: stretch; background: var(--line); margin: 0 2px; }
 .story-bar .zoom { min-width: 3.2em; text-align: center; font-variant-numeric: tabular-nums; }
 .story .small { font-size: 12px; }
@@ -29,6 +37,10 @@
 .story-vp { flex: 1; min-height: 0; position: relative; overflow: hidden; touch-action: none; cursor: grab; border: 1px solid var(--line); border-radius: 10px;
   background-color: var(--bg); background-image: radial-gradient(var(--line) 1px, transparent 1px); background-size: 24px 24px; overscroll-behavior: contain; }
 .story-vp:active { cursor: grabbing; }
+/* full-screen toggle: corner-brackets icon, top-right of the canvas */
+.story-full { position: absolute; top: 8px; right: 8px; z-index: 4; width: 32px; height: 32px; display: grid; place-items: center; padding: 0;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); cursor: pointer; }
+.story-full:hover { color: var(--accent); border-color: var(--accent); }
 .story-layer { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
 
 .sc-section { position: absolute; border: 1.5px solid var(--line); border-radius: 12px; background: color-mix(in srgb, var(--panel) 70%, transparent); }

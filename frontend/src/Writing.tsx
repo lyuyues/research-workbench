@@ -6,19 +6,16 @@ import type { PanelProps } from "./common";
 interface Section { name: string; path: string; words: number; todos: number; status: string; mtime: number }
 interface Paper { name: string; overleaf: string | null; sections: Section[]; docs: { path: string; mtime: number }[]; words: number; pdf: string | null }
 
-const ACTIONS: [string, string][] = [["Next writing step", "Look at the paper drafts in the Writing panel and suggest which section to work on next, and why"]];
 const LABEL: Record<string, string> = { empty: "Empty", stub: "Stub", draft: "Draft", written: "Written" };
 const days = (ms: number) => { const d = Math.floor((Date.now() - ms) / 86_400_000); return d < 1 ? "today" : `${d}d`; };
 
-export function Writing({ project, onAsk, onPrompt, readOnly = false }: PanelProps & { project?: string; readOnly?: boolean }) {
+export function Writing({ project, onAsk, readOnly = false }: PanelProps & { project?: string; readOnly?: boolean }) {
   const { data, error, reload } = useJson<{ papers: Paper[] }>("/api/writing");
   const [open, setOpen] = useState<string | null>(null);
   const [pub, setPub] = useState<string | null>(null);
   return (
     <div className="writing">
-      <Toolbar reload={reload} actions={readOnly ? [] : ACTIONS} onPrompt={onPrompt}>
-        <span className="muted small">Word counts are estimates. Empty &lt;30 words · Stub &lt;300 · Draft = has TODOs.</span>
-      </Toolbar>
+      <Toolbar reload={reload} />
       {error && <p className="error">{error}</p>}
       {pub && <Publish project={pub} onClose={() => { setPub(null); reload(); }} />}
       {open && !pub && <FileView path={open} onClose={() => setOpen(null)} />}
@@ -29,7 +26,7 @@ export function Writing({ project, onAsk, onPrompt, readOnly = false }: PanelPro
             const recent = [...p.sections].sort((a, b) => b.mtime - a.mtime)[0];
             return (
               <section key={p.name} className="card">
-                <div className="card-head"><h2>{p.name}</h2>
+                <div className="card-head">{!project && <h2>{p.name}</h2>}
                   <span className="muted small">≈{p.words.toLocaleString()} words</span>
                   {p.overleaf && <a className="ask" href={p.overleaf} target="_blank" rel="noreferrer">Overleaf ↗</a>}
                   {!readOnly && <a className="ask" href={`#/pdf/${p.name}`} target="_blank" rel="noreferrer">Live PDF ↗</a>}
@@ -37,7 +34,7 @@ export function Writing({ project, onAsk, onPrompt, readOnly = false }: PanelPro
                 </div>
                 {recent && <p className="small muted">Last edited: {recent.name} · {ago(recent.mtime)}</p>}
                 <div className="table-wrap"><table className="sections">
-                  <thead><tr><th>Section</th><th>Words</th><th>Status</th><th>TODO</th><th>Edited</th>{!readOnly && <th />}</tr></thead>
+                  <thead><tr><th>Section</th><th>Words</th><th className="hint" title="Word counts are estimates. Empty < 30 words · Stub < 300 · Draft = has TODOs">Status</th><th>TODO</th><th>Edited</th>{!readOnly && <th />}</tr></thead>
                   <tbody>{p.sections.map((s) => (
                     <tr key={s.path}>
                       <td><button className="linkish" onClick={() => setOpen(s.path)}>{s.name.replace(/\.tex$/, "")}</button></td>

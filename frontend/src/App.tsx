@@ -141,7 +141,11 @@ function MainApp() {
   const mobile = useIsMobile();
   // Immersive panels (Brain) fill the whole content area; the agent becomes a slide-out drawer there too.
   const immersive = !mobile && active === "brain";
-  const hidden = (mobile || immersive) && !drawer;
+  // Agent tucked away to the right edge by hand (remembered); it then slides out like on Brain.
+  const [agentOff, setAgentOff] = useState(() => { try { return localStorage.getItem("agent:off") === "1"; } catch { return false; } });
+  const toggleDock = () => setAgentOff((o) => { try { localStorage.setItem("agent:off", o ? "0" : "1"); } catch { /* private mode */ } return !o; });
+  const tucked = !mobile && !immersive && !readOnly && agentOff;   // a thin strip at the right edge
+  const hidden = ((mobile || immersive) && !drawer) || tucked;
   const [widths, setWidths] = useColumnWidths();
   useVisualViewportVars();
 
@@ -189,10 +193,14 @@ function MainApp() {
 
   return (
     <AudioProvider>
-    <div className={`layout${readOnly ? " readonly" : ""}${immersive ? " immersive" : ""}`}
+    <div className={`layout${readOnly ? " readonly" : ""}${immersive ? " immersive" : tucked ? " agent-off" : ""}`}
       style={{ "--nav-w": `${widths.nav}px`, "--agent-w": `${widths.agent}px` } as React.CSSProperties}>
       {!mobile && <Splitter side="nav" widths={widths} onChange={setWidths} />}
-      {!mobile && !immersive && !readOnly && <Splitter side="agent" widths={widths} onChange={setWidths} />}
+      {!mobile && !immersive && !tucked && !readOnly && <Splitter side="agent" widths={widths} onChange={setWidths} />}
+      {!mobile && !immersive && !readOnly && (
+        <button className={`agent-edge${tucked ? " off" : ""}`} onClick={toggleDock} aria-controls="agent-drawer"
+          aria-expanded={!tucked} title={tucked ? "Show the agent" : "Hide the agent"}>{tucked ? "‹" : "›"}</button>
+      )}
       <nav className="nav">
         <div className="brand">Research</div>
         <NavTree panels={list} current={current?.id} flat={mobile} badges={badges} projects={projects.names} project={project}

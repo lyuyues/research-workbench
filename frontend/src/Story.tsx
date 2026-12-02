@@ -168,7 +168,6 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
   const [saving, setSaving] = useState(false);
   // Full screen = the browser's full screen for the whole page (so the agent column stays) + the canvas covering the rest.
   const [full, setFull] = useState(false);
-  const [withAgent, setWithAgent] = useState(true);
   const savingRef = useRef(false);
   const root = useRef<HTMLDivElement>(null);
   const vp = useRef<HTMLDivElement>(null);
@@ -511,7 +510,7 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
   };
 
   return (
-    <div ref={root} className={`story${full ? " full" : ""}${full && withAgent ? " with-agent" : ""}`}>
+    <div ref={root} className={`story${full ? " full" : ""}`}>
       <div className="toolbar story-bar">
         <button onClick={() => add("card", "support", NEW_EVIDENCE)}>+ Evidence</button>
         <button onClick={() => add("card", "gap", "⚠ Gap: ")}>+ Gap</button>
@@ -529,8 +528,6 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
         <button title="Show the whole canvas" onClick={() => fitTo("all")}>Fit</button>
         <button title="Fit the width" onClick={() => fitTo("width")}>Fit width</button>
         <button onClick={load}>Refresh</button>
-        <button aria-pressed={full} title={full ? "Exit full screen (Esc)" : "Full screen"} onClick={toggleFull}>{full ? "Exit full screen" : "Full screen"}</button>
-        {full && <button aria-pressed={withAgent} onClick={() => setWithAgent((w) => !w)}>{withAgent ? "Hide agent" : "Show agent"}</button>}
         <span className="muted small">{saving ? "Saving…" : canvas ? `v${canvas.version} · ${canvas.file}` : ""}</span>
       </div>
 
@@ -571,6 +568,11 @@ export function Story({ project, onAsk, onPrompt }: PanelProps & { project: stri
         style={{ backgroundPosition: `${view.x}px ${view.y}px`, backgroundSize: `${24 * zoom}px ${24 * zoom}px` }}
         onPointerDownCapture={onDownCapture} onPointerDown={onBgDown}
         onPointerMove={onMove} onPointerUp={onUp} onPointerCancel={onUp}>
+          <button className="story-full" onPointerDown={(e) => e.stopPropagation()} onClick={toggleFull} aria-pressed={full}
+            aria-label={full ? "Exit full screen" : "Full screen"} title={full ? "Exit full screen (Esc)" : "Full screen"}>
+            <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="none" stroke="currentColor" strokeWidth="1.6"
+              strokeLinecap="round" strokeLinejoin="round" d={full ? "M6 2v4H2M10 2v4h4M6 14v-4H2M10 14v-4h4" : "M2 6V2h4M14 6V2h-4M2 10v4h4M14 10v4h-4"} /></svg>
+          </button>
           <div className="story-layer" style={{ width: bounds.w, height: bounds.h, transform: `translate(${view.x}px, ${view.y}px) scale(${zoom})` }}>
             {sections.map((s) => (
               <div key={s.id} data-id={s.id} className={`sc-section c-${s.color ?? "plain"} ${sel === s.id ? "sel" : ""}`}
