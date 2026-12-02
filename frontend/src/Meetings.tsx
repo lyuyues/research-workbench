@@ -313,7 +313,10 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
               const c = v.current;
               cards.push({ id: `meet-${k}`, label: v.title, node: (
                 <section className="card meeting">
-                  <div className="card-head"><h2>Next meeting</h2><span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span></div>
+                  <div className="card-head"><h2>Next meeting</h2>
+                    {/* "Not prepared" only matters in the last 2 days before the meeting */}
+                    {(c.status !== "planned" || v.next - d.now <= 2 * 86_400_000) &&
+                      <span className={`status s-${c.status === "planned" ? "stale" : "ok"}`}>{STATUS[c.status]}</span>}</div>
                   <p className="small"><b>{fmt(v.next)}</b> <span className="muted">· {until(v.next, d.now)}{k === "advisor" ? " · 1 hour, may be cancelled" : " · 2 slides + speaking notes"}</span></p>
                   <div className="toolbar">
                     <button className="quick" onClick={() => onPrompt(k === "advisor" ? PROMPTS.advisor(v.next_date, v.last) : PROMPTS.group(v.next_date))}>
