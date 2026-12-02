@@ -133,12 +133,12 @@ export function Literature({ onAsk, onPrompt }: PanelProps) {
 
   return (
     <div className="literature">
-      {/* the panel's views = page tabs (underlined), one level above its filters */}
-      <div className="ptabs" role="tablist" aria-label="View">
-        {VIEWS.map((v) => <button key={v} role="tab" aria-selected={v === view} className={v === view ? "active" : ""}
-          onClick={() => { setView(v); setOpen(null); }}>{v}</button>)}
-      </div>
+      {/* LitRadar is a page tab of Reading, so its own views are filter pills (level 3) */}
       <Toolbar reload={lit.reload} actions={ACTIONS} onPrompt={onPrompt}>
+        <span className="subnav sub2" role="tablist" aria-label="View">
+          {VIEWS.map((v) => <button key={v} role="tab" aria-selected={v === view} className={v === view ? "active" : ""}
+            onClick={() => { setView(v); setOpen(null); }}>{v}</button>)}
+        </span>
         {d && view === "Radar" && !open && <>
           <select value={d.digest ?? ""} onChange={(e) => setDigest(e.target.value)} aria-label="Week">
             {d.digests.map((n) => <option key={n} value={n}>{n.replace("-weekly.md", "")}</option>)}

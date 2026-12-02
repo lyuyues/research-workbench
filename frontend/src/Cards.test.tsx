@@ -113,22 +113,24 @@ describe("NavTree", () => {
     vi.stubGlobal("localStorage", { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => void m.set(k, v),
       removeItem: (k: string) => void m.delete(k), clear: () => m.clear() });
   });
-  it("shows groups, opens the current panel's group, and expands others on click", async () => {
+  it("Research lists the projects; every other group is one item that opens the page last used there", async () => {
     const { NavTree } = await import("./Nav");
-    const panels = ["today", "projects", "writing", "trends", "reading", "log", "automation", "new-one"].map((id) => ({ id, title: id }));
+    const panels = ["today", "projects", "ideas", "literature", "trends", "reading", "log", "automation", "new-one"].map((id) => ({ id, title: id }));
     const onGo = vi.fn(), onProject = vi.fn();
-    render(<NavTree panels={panels} current="trends" onGo={onGo} projects={["Alpha", "Beta"]} onProject={onProject} />);
-    expect(screen.getByRole("button", { name: "Today" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "trends" })).toBeTruthy();        // Reading group opened for the current panel
-    expect(screen.getByRole("button", { name: "Papers" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Alpha" })).toBeNull();         // Projects still closed
-    expect(screen.queryByRole("button", { name: "writing" })).toBeNull();       // project views are tabs, not nav items
+    const { rerender } = render(<NavTree panels={panels} current="trends" onGo={onGo} projects={["Alpha", "Beta"]} onProject={onProject} />);
+    expect(screen.queryByRole("button", { name: "trends" })).toBeNull();          // pages of a group are page tabs, not sidebar items
+    const reading = screen.getByRole("button", { name: "Reading" });
+    expect(reading.getAttribute("aria-current")).toBe("page");
+    rerender(<NavTree panels={panels} current="today" onGo={onGo} projects={["Alpha", "Beta"]} onProject={onProject} />);
+    fireEvent.click(screen.getByRole("button", { name: "Reading" }));
+    expect(onGo).toHaveBeenLastCalledWith("trends");                               // the page last used in Reading
+    fireEvent.click(screen.getByRole("button", { name: "System" }));
+    expect(onGo).toHaveBeenLastCalledWith("automation");                           // never used → its first page
     fireEvent.click(screen.getByRole("button", { name: /Research/ }));
-    fireEvent.click(screen.getByRole("button", { name: "All projects" }));
-    expect(onGo).toHaveBeenCalledWith("projects");
     fireEvent.click(screen.getByRole("button", { name: "Alpha" }));
     expect(onProject).toHaveBeenCalledWith("Alpha");
-    expect(screen.getByRole("button", { name: "new-one" })).toBeTruthy();       // ungrouped panels still listed
+    expect(screen.getByRole("button", { name: "ideas" })).toBeTruthy();             // Ideas after the projects
+    expect(screen.getByRole("button", { name: "new-one" })).toBeTruthy();           // ungrouped panels still listed
   });
 });
 

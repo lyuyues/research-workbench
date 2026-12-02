@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
-import { NavTree } from "./Nav";
+import { NavTree, tabGroupOf } from "./Nav";
 import type { Badge } from "./Nav";
 import { Books } from "./Books";
 import { AgentChat } from "./AgentChat";
 import type { Attachment } from "./AgentChat";
 import { Story } from "./Story";
 import { SystemLog } from "./SystemLog";
+import { Design } from "./Design";
 import { Automation } from "./Automation";
 import { Today } from "./Today";
 import { Projects } from "./Projects";
@@ -19,7 +20,7 @@ import { Meetings } from "./Meetings";
 import { Annotations } from "./Annotations";
 import { Writing } from "./Writing";
 import { Weekly } from "./Weekly";
-import { FileView, resolveLink, Toasts } from "./common";
+import { FileView, PageTabs, resolveLink, Toasts } from "./common";
 import { LivePdf } from "./LivePdf";
 import { Splitter, useColumnWidths } from "./Splitter";
 import { MusicPlayer } from "./MusicPlayer";
@@ -187,9 +188,11 @@ function MainApp() {
 
   const list = panels.status === "ok" ? panels.panels : [];
   const current = list.find((p) => p.id === active) ?? (readOnly ? list[0] : undefined);
-  const title = project ?? current?.title ?? "";
+  const title = project ?? (tabGroupOf(current?.id) && !mobile ? tabGroupOf(current?.id)!.title : current?.title) ?? "";
   useEffect(() => { document.title = title ? `${title} · Research` : "Research"; }, [title]);
-  const tabs = project ? PROJECT_VIEWS.map((id) => list.find((p) => p.id === id)).filter((p): p is Panel => !!p) : [];
+  // Page tabs: a project's views, or the panels of the sidebar group this panel is in (title = the group's name).
+  const tabGroup = project ? undefined : tabGroupOf(current?.id);
+  const tabs = (project ? PROJECT_VIEWS : tabGroup?.panels ?? []).map((id) => list.find((p) => p.id === id)).filter((p): p is Panel => !!p);
 
   return (
     <AudioProvider>
@@ -216,14 +219,9 @@ function MainApp() {
           <>
             {!immersive && <h1>{title}</h1>}
             {projects.error && PROJECT_VIEWS.includes(active) && <p className="error" role="alert">projects.yaml: {projects.error}</p>}
-            {tabs.length > 0 && (
-              <div className="ptabs" role="tablist" aria-label="Project view">
-                {tabs.map((t) => (
-                  <button key={t.id} role="tab" aria-selected={t.id === active} className={t.id === active ? "active" : ""}
-                    onClick={() => navigate(t.id)}>{t.id === "projects" ? "Overview" : t.title}</button>
-                ))}
-              </div>
-            )}
+            {tabs.length > 1 && !mobile && <PageTabs tabs={tabs.map((t) => t.id)} active={active} onPick={(id) => navigate(id)}
+              label={project ? "Project view" : tabGroup!.title}
+              labels={Object.fromEntries(tabs.map((t) => [t.id, t.id === "projects" ? "Overview" : tabGroup?.labels?.[t.id] ?? t.title]))} />}
             {viewer && (
               <div className="viewer">
                 <FileView path={viewer.path} anchor={viewer.anchor} onClose={() => setViewer(null)} />
@@ -246,6 +244,7 @@ function MainApp() {
               : current?.id === "weekly" ? <Weekly onAsk={ask} onPrompt={prompt} />
               : current?.id === "log" ? <SystemLog />
               : current?.id === "automation" ? <Automation />
+              : current?.id === "design" ? <Design />
               : current && <p className="muted">This panel arrives in Phase {current.phase}. For now, ask the agent on the right.</p>}
           </>
         )}

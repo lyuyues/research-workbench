@@ -130,8 +130,12 @@ export function mdHtml(text: string): string {
 }
 
 /** Inline markdown (bold, links, code) for one line. */
+/** Task IDs (S-MEET1120-10, O-10.5, V-AN-8) are keys for Claude and the task file, not for people: never shown. */
+export const hideIds = (text: string) =>
+  text.replace(/(?<![\w/-])[SVLO]-[A-Za-z0-9]+(?:[-.][A-Za-z0-9]+)*(?![\w/])\s*/g, "").replace(/[\uFF08(]\s*[\uFF0C,]\s*/g, (m) => m[0]);   // "(ID, 10 min)" → "(10 min)", full-width too
+
 export function Inline({ text, base = "" }: { text: string; base?: string }) {
-  const html = DOMPurify.sanitize(marked.parseInline(text, { async: false }) as string);
+  const html = DOMPurify.sanitize(marked.parseInline(hideIds(text), { async: false }) as string);
   return <span className="md-inline" data-base={base} dangerouslySetInnerHTML={{ __html: html }} />;
 }
 
@@ -353,6 +357,41 @@ export const hm = (min: number) => {
 };
 
 /** Toolbar with Refresh and the panel's quick actions (CLAUDE.md shortcuts → agent input). */
+/** A panel's or a project's views: one row of underlined page tabs (one level above a view's filter pills). */
+export function PageTabs<T extends string>({ tabs, active, onPick, label, labels }: {
+  tabs: readonly T[]; active: T; onPick: (t: T) => void; label: string; labels?: Partial<Record<T, string>>;
+}) {
+  return (
+    <div className="ptabs" role="tablist" aria-label={label}>
+      {tabs.map((t) => <button key={t} role="tab" aria-selected={t === active} className={t === active ? "active" : ""}
+        onClick={() => onPick(t)}>{labels?.[t] ?? t}</button>)}
+    </div>
+  );
+}
+
+export interface TimelineItem { key: string; date: string; title: React.ReactNode; body?: React.ReactNode; tags?: string[]; onOpen?: () => void }
+
+/** Things with a date: a line with dots; each shows date + title, hover / focus opens its summary and tags.
+ *  The first item is "now" (accent dot). Click the title to open it in full (onOpen). */
+export function Timeline({ items }: { items: TimelineItem[] }) {
+  return (
+    <ol className="timeline">
+      {items.map((it, i) => (
+        <li key={it.key} className={`tl-item${i === 0 ? " now" : ""}`} tabIndex={it.onOpen ? undefined : 0}>
+          <div className="tl-date">{it.date}</div>
+          {it.onOpen ? <button className="tl-title" onClick={it.onOpen}>{it.title}</button> : <div className="tl-title">{it.title}</div>}
+          {(it.body || it.tags?.length) && (
+            <div className="tl-more"><div>
+              {it.body}
+              {it.tags?.length ? <div className="tl-tags">{it.tags.map((t) => <span key={t}>#{t}</span>)}</div> : null}
+            </div></div>
+          )}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
 /** The full-screen toggle everywhere: a corner-brackets icon (outward = enter, inward = exit). */
 export function FullscreenButton({ full, onClick, className = "" }: { full: boolean; onClick: () => void; className?: string }) {
   return (

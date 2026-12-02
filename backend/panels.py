@@ -15,4 +15,5 @@ PANELS: list[dict] = [
     {"id": "weekly", "ready": True, "title": "Weekly / Time", "phase": 3},
     {"id": "automation", "title": "Automation", "phase": 2, "ready": True},
     {"id": "log", "title": "System log", "phase": 1, "ready": True},
+    {"id": "design", "title": "Design", "phase": 1, "ready": True},
 ]

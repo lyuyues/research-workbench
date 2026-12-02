@@ -1,13 +1,17 @@
-/* Theme: cool academic blue-grey (Inter + Noto Sans SC) */
+/* Design language tokens (docs/design-language.md): cool greys, one accent, green/red for meaning only;
+   four type sizes, five spacings, one hairline, one radius. Panels use these, never literal values. */
 :root {
   --bg: #f7f8fa; --panel: #ffffff; --text: #1f2430; --muted: #6b7280; --line: #e3e6eb;
-  --accent: #2f5bd3; --user: #e9effc; --tool: #f1f3f6; --err: #c0362c;
+  --accent: #2f5bd3; --user: #e9effc; --tool: #f1f3f6; --err: #c0362c; --ok: #2e9d5b;
+  --fs-title: 22px; --fs-head: 15px; --fs-body: 14px; --fs-meta: 12px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 16px; --sp-4: 24px; --sp-5: 32px;
+  --r: 6px; --r-pill: 999px;
   font-family: "Inter", "Noto Sans SC", -apple-system, "PingFang SC", system-ui, sans-serif;
   font-feature-settings: "cv11", "ss01"; -webkit-font-smoothing: antialiased; letter-spacing: -0.005em;
 }
 @media (prefers-color-scheme: dark) {
   :root { --bg: #11141a; --panel: #171b22; --text: #e4e7ec; --muted: #8b93a1; --line: #262c36;
-          --accent: #7aa2ff; --user: #1c2740; --tool: #1c2029; --err: #f2a59d; }
+          --accent: #7aa2ff; --user: #1c2740; --tool: #1c2029; --err: #f2a59d; --ok: #6fcf97; }
 }
 
 * { box-sizing: border-box; }
@@ -115,6 +119,21 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .fs-btn { width: 32px; height: 32px; display: inline-grid; place-items: center; padding: 0; flex: none; cursor: pointer;
   border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); }
 .fs-btn:hover { color: var(--accent); border-color: var(--accent); }
+/* Timeline: things with a date. Line + dots; date + title; hover / focus opens the summary and tags. */
+.timeline { list-style: none; margin: 0; padding: 0 0 0 var(--sp-4); position: relative; }
+.timeline::before { content: ""; position: absolute; left: 5px; top: 6px; bottom: 6px; width: 1px; background: var(--line); }
+.tl-item { position: relative; padding: var(--sp-2) 0 var(--sp-3); outline: none; }
+.tl-item::before { content: ""; position: absolute; left: calc(-1 * var(--sp-4) + 1px); top: 14px; width: 9px; height: 9px;
+  border-radius: 50%; background: var(--muted); }
+.tl-item:hover::before, .tl-item:focus-within::before, .tl-item.now::before { background: var(--accent); }
+.tl-date { font-size: var(--fs-meta); color: var(--muted); font-variant-numeric: tabular-nums; }
+.tl-title { font-size: var(--fs-head); font-weight: 600; color: var(--text); background: none; border: 0; padding: 0; text-align: left; cursor: pointer; }
+.tl-item:hover .tl-title, .tl-item:focus-within .tl-title { color: var(--accent); }
+.tl-more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows .2s; }
+.tl-item:hover .tl-more, .tl-item:focus-within .tl-more, .tl-item.open .tl-more { grid-template-rows: 1fr; }
+.tl-more > div { overflow: hidden; font-size: var(--fs-body); color: var(--muted); line-height: 1.6; }
+.tl-tags { margin-top: var(--sp-1); font-size: var(--fs-meta); color: var(--muted); }
+.tl-tags span + span { margin-left: var(--sp-2); }
 .report-frame { width: 100%; height: 80vh; border: 0; margin-top: 8px; }
 .files { display: flex; flex-direction: column; gap: 6px; margin-top: 10px; font-size: 13px; }
 .file a { color: var(--accent); text-decoration: none; word-break: break-all; }
@@ -708,3 +727,16 @@ button.tag { cursor: pointer; }
 .idea-maps-label { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 600; }
 .idea-map { border: 1px solid var(--accent); color: var(--accent); background: var(--panel); border-radius: 8px; padding: 6px 12px; font-weight: 600; }
 .idea-map:hover { background: var(--user); }
+
+/* Design panel (System › Design): only what the samples need */
+.dz-swatches { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: var(--sp-2); }
+.dz-swatches i { display: block; height: 32px; border: 1px solid var(--line); border-radius: var(--r); margin-bottom: var(--sp-1); }
+.dz-space { display: flex; align-items: center; gap: var(--sp-2); margin: var(--sp-1) 0; }
+.dz-space i { display: block; height: 12px; background: var(--accent); }
+.dz-row { display: flex; align-items: center; gap: var(--sp-3); }
+.dz-status { border: 1px solid var(--line); border-radius: var(--r-pill); background: var(--tool); padding: 2px 10px; font-size: var(--fs-meta); cursor: pointer; }
+.dz-hover { margin-left: auto; font-size: var(--fs-meta); color: var(--accent); opacity: 0; transition: opacity .15s; }
+.dz-object:hover .dz-hover { opacity: 1; }
+.dz-ghost { border: 0; background: none; font: inherit; color: var(--muted); padding: 0; width: 100%; outline: none; }
+.dz-chip { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px 12px; font-size: var(--fs-meta); background: var(--panel); }
+.agent-edge.dz-inline { position: static; display: inline-grid; place-items: center; margin: 0; }
