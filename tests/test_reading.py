@@ -312,3 +312,16 @@ def test_paper_detail_reports_ocr_status(client, settings):
     pdf.write_bytes(b"%PDF-1.4 scan")
     (pdf.parent / f"{pid}.ocr.json").write_text(json.dumps({"state": "running", "done": 40, "total": 186, "updated": 1}))
     assert client.get(f"/api/reading/paper/{pid}").json()["ocr"]["done"] == 40
+
+
+def test_zotero_toggle_trashes_and_restores(tmp_path):
+    r = Reading(tmp_path)
+    x, _ = r.add({"title": "Toggle", "zotero_key": "ITEM0001"})
+    fz = FakeZotero()
+    z = ZoteroSync(r, ZoteroAPI("1234567", "k" * 24, opener=fz))
+    z.set_in_zotero(x["id"], False)
+    assert fz.items["ITEM0001"]["data"]["deleted"] == 1  # in Zotero's trash, not deleted
+    assert r.zotero_keys(r.paper(x["id"]))[0] is None
+    z.set_in_zotero(x["id"], True)
+    assert fz.items["ITEM0001"]["data"]["deleted"] == 0
+    assert r.zotero_keys(r.paper(x["id"]))[0] == "ITEM0001"

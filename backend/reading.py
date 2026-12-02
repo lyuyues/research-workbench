@@ -221,6 +221,8 @@ class Reading:
 
     def zotero_keys(self, x: dict, bridge: dict | None = None) -> tuple[str | None, str | None]:
         """(item key, PDF attachment key) for a paper, from the paper itself or the Mac bridge."""
+        if x.get("zotero_removed"):  # trashed from the platform; the Mac bridge may still remember the old key
+            return None, None
         b = ((bridge if bridge is not None else self.bridge()).get("papers") or {}).get(x["id"]) or {}
         return x.get("zotero_key") or b.get("key"), b.get("attachment_key") or x.get("zotero_attachment")
 

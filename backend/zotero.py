@@ -296,6 +296,23 @@ class ZoteroSync:
         ps.update(note_key=nkey, note_version=ver, note_hash=hash_text(h))
         return "created"
 
+    def set_in_zotero(self, pid: str, want: bool) -> None:
+        """Toggle a paper's Zotero item: off = move it to Zotero's trash (restorable there), on again = restore it."""
+        x = next(p for p in self.r._lib() if p["id"] == pid)
+        key = self.r.zotero_keys(x)[0] if not want else x.get("zotero_removed")
+        if key:
+            code, _, _ = self.api.call("PATCH", f"/items/{key}", {"deleted": 0 if want else 1}, version=self._version(key))
+            if code not in (200, 204, 404):
+                raise ZoteroError(f"Zotero did not {'restore' if want else 'trash'} the item (HTTP {code})")
+        with self.r.lock:
+            fresh = self.r.server_state()
+            (fresh.get("papers") or {}).pop(pid, None)
+            self.r.save_server_state(fresh)
+        if want:
+            self.r.update(pid, zotero_want=True, zotero_key=key, zotero_removed=None)
+        else:
+            self.r.update(pid, zotero_want=False, zotero_key=None, zotero_removed=key)
+
     def _version(self, key: str) -> int | None:
         _, _, cur = self.api.call("GET", f"/items/{key}")
         return (cur or {}).get("version")

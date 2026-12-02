@@ -32,8 +32,8 @@ const isBook = (p: { tags?: string[] }) => (p.tags ?? []).includes(BOOK_TAG);
 const STATUS_LABEL: Record<Status, string> = { "to-read": "To read", reading: "Reading", done: "Done", dropped: "Dropped" };
 const PDF_LABEL: Record<Paper["pdf_state"], string> = { ok: "PDF", failed: "No PDF", downloading: "Fetching PDF…",
   "waiting-mac": "PDF coming from Zotero (Mac)…" };
-const Z_LABEL: Record<Zot["state"], string> = { off: "Not in Zotero", queued: "Adding to Zotero (Mac)…", pending: "Zotero: syncing…",
-  synced: "Zotero ✓", error: "Zotero: error" };
+const Z_LABEL: Record<Zot["state"], string> = { off: "Not in Zotero", queued: "Adding to Zotero…", pending: "In Zotero · syncing",
+  synced: "In Zotero", error: "Zotero: error" };
 const HL_START = "<!-- highlights:start";
 const HL_END = "<!-- highlights:end -->";
 const ZNOTES = "<!-- zotero-notes";
@@ -215,6 +215,22 @@ export function Tags({ tags, all, onChange }: { tags: string[]; all: string[]; o
   );
 }
 
+/** Zotero state as a toggle: click "Not in Zotero" to add; click "In Zotero" to move it to Zotero's trash (asks first). */
+function ZoteroToggle({ p, onSet }: { p: Paper; onSet: (on: boolean) => void }) {
+  const [ask, setAsk] = useState(false);
+  const z = p.zotero.state;
+  const inZ = z === "synced" || z === "pending" || z === "error";
+  if (ask) return (
+    <span className="zotero-confirm">Move to Zotero trash?
+      <button className="linkish err" onClick={() => { setAsk(false); onSet(false); }}>Remove</button>
+      <button className="linkish" onClick={() => setAsk(false)}>Keep</button></span>
+  );
+  return (
+    <button className={`status-pill ${inZ ? "st-reading" : ""} ${z === "error" ? "err" : ""}`} title={p.zotero.error ?? p.zotero.bridge_state ?? ""}
+      onClick={() => (inZ ? setAsk(true) : onSet(z === "off"))}>{Z_LABEL[z]}</button>
+  );
+}
+
 function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTags: string[]; onOpen: () => void; onChanged: () => void; onError: (m: string) => void }) {
   const [link, setLink] = useState<string | null>(null);
   const set = async (body: Record<string, unknown>) => {
@@ -233,9 +249,7 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
         <Tags tags={p.tags ?? []} all={allTags} onChange={(t) => set({ tags: t })} />
         {p.highlights > 0 && <span>{p.highlights} highlight{p.highlights > 1 ? "s" : ""}</span>}
         {p.pdf_state !== "ok" && <span className={p.pdf_state === "failed" ? "err" : ""} title={p.pdf_error ?? ""}>{PDF_LABEL[p.pdf_state]}</span>}
-        {!["off", "synced"].includes(p.zotero.state) && <span className={p.zotero.state === "error" ? "err" : ""}
-          title={p.zotero.error ?? p.zotero.bridge_state ?? ""}>{Z_LABEL[p.zotero.state]}</span>}
-        {p.zotero.state === "off" && <button className="linkish on-hover" onClick={() => set({ zotero: true })}>Add to Zotero</button>}
+        <ZoteroToggle p={p} onSet={(on) => set({ zotero: on })} />
         {p.pdf_state === "failed" && link === null && <button className="linkish on-hover" onClick={() => setLink("")}>Give a PDF link</button>}
         <span className="reading-added">{p.source} · {ago(p.added)}</span>
       </div>
@@ -594,13 +608,13 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
 
           {tab === "zotero" && (
             <div className="small">
-              <p><b>{Z_LABEL[p.zotero.state]}</b>{p.zotero.synced_at ? ` · last sync ${when(p.zotero.synced_at)}` : ""}</p>
+              <p><ZoteroToggle p={p} onSet={async (on) => { await postJson(`/api/reading/paper/${id}`, { zotero: on }); d.reload(); }} />
+                {p.zotero.synced_at ? ` · last sync ${when(p.zotero.synced_at)}` : ""}</p>
               {p.zotero.error && <p className="error">{p.zotero.error}</p>}
               {p.zotero.bridge_state && <p className="muted">Mac bridge: {p.zotero.bridge_state}</p>}
               {p.zotero.key && <p className="muted">Item {p.zotero.key}{p.zotero.attachment_key ? ` · PDF ${p.zotero.attachment_key}` : " · no PDF attachment yet"}</p>}
               <p className="muted">Your notes go to Zotero as a child note; highlights become Zotero highlights on the same PDF; highlights and notes made in Zotero show up here (notes under Notes → From Zotero); the reading position is shared.</p>
               <div className="toolbar">
-                {p.zotero.state === "off" && <button onClick={async () => { await postJson(`/api/reading/paper/${id}`, { zotero: true }); d.reload(); }}>Add to Zotero</button>}
                 {p.zotero.key && <button onClick={syncNow}>Sync now</button>}
               </div>
               {syncMsg && <p className="muted">{syncMsg}</p>}

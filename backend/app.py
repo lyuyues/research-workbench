@@ -957,8 +957,17 @@ def create_app(settings: Settings) -> FastAPI:
         fields: dict = {}
         if req.status:
             fields["status"] = req.status
+        has_item = bool(reading.zotero_keys(x)[0])
         if req.zotero is not None:
-            fields["zotero_want"] = req.zotero
+            z = zotero() if (has_item and not req.zotero) or (req.zotero and x.get("zotero_removed")) else None
+            if z is None:
+                fields["zotero_want"] = req.zotero
+            else:
+                try:
+                    await asyncio.to_thread(z.set_in_zotero, pid, req.zotero)
+                except ZoteroError as exc:
+                    raise HTTPException(502, str(exc)) from exc
+                oplog.append("user", "zotero " + ("restored" if req.zotero else "trashed"), x["title"][:120])
         if req.pdf_url is not None:
             if not re.match(r"^https?://\S+$", req.pdf_url):
                 raise HTTPException(400, "the PDF link must be an http(s) URL")

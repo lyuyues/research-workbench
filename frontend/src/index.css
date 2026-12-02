@@ -349,6 +349,10 @@ table.sections .ask { padding: 2px 8px; }
 .status-pill { appearance: none; font: inherit; font-size: var(--fs-meta); border: 0; border-radius: var(--r-pill); padding: 1px 10px; background: var(--tool); color: var(--text); cursor: pointer; }
 .status-pill.st-reading { background: var(--user); color: var(--accent); }
 .status-pill.st-done { color: var(--ok); }
+.status-pill.err { color: var(--err); }
+button.status-pill:hover { box-shadow: inset 0 0 0 1px var(--accent); }
+.zotero-confirm { display: inline-flex; gap: var(--sp-2); align-items: center; color: var(--text); }
+.linkish.err { color: var(--err); }
 .reading-card .on-hover, .reading-card .tags > .linkish { visibility: hidden; }
 .reading-card:hover .on-hover, .reading-card:hover .tags > .linkish, .reading-card:focus-within .on-hover { visibility: visible; }
 @media (max-width: 900px) {
