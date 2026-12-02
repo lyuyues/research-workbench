@@ -173,7 +173,7 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
           <p className="muted small">{d.items.length} new items
             {!d.summarized && " · Chinese summaries not written yet"}
             {d.errors.length > 0 && <span title={d.errors.map((e) => `${e.source}: ${e.error}`).join("\n")}> · {d.errors.length} source(s) failed</span>}</p>
-          {d.headline && <div className="claude-say"><h3>Today's headline</h3><p>{d.headline}</p></div>}
+          {d.headline && <div className="claude-say"><p>{d.headline}</p></div>}
           <div className="subnav sub2" role="tablist" aria-label="Type">
             {KINDS.map(([k, l]) => {
               const n = k === "all" ? d.items.length : d.items.filter((x) => x.kind === k).length;
