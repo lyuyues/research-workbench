@@ -370,7 +370,8 @@ export function Toolbar({ reload, actions, onPrompt, primary, children }: {
   );
 }
 
-/** A card that folds to one summary line (title · note). Open/closed is remembered per `id`. */
+/** A block that folds to one summary line (title · note), on the background — no card box; consecutive blocks are
+ *  separated by a hairline. Open/closed is remembered per `id`. */
 export function Section({ id, title, note, defaultOpen = true, children }: {
   id: string; title: string; note?: React.ReactNode; defaultOpen?: boolean; children: React.ReactNode;
 }) {
@@ -385,7 +386,7 @@ export function Section({ id, title, note, defaultOpen = true, children }: {
     try { localStorage.setItem(key, o ? "1" : "0"); } catch { /* private mode */ }
   };
   return (
-    <details className="card section" open={open} onToggle={toggle}>
+    <details className="section" open={open} onToggle={toggle}>
       <summary><b>{title}</b>{note && <span className="muted small"> · {note}</span>}</summary>
       {open && children}
     </details>
