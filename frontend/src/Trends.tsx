@@ -177,14 +177,19 @@ export function Trends({ onPrompt, onReply }: PanelProps) {
           <div className="subnav sub2" role="tablist" aria-label="Type">
             {KINDS.map(([k, l]) => {
               const n = k === "all" ? d.items.length : d.items.filter((x) => x.kind === k).length;
+              if (!n && k !== kind) return null;
               return <button key={k} role="tab" aria-selected={k === kind} className={k === kind ? "active" : ""} onClick={() => setKind(k)}>{l} {n}</button>;
             })}
           </div>
           <div className="toolbar">
-            {[...names].map(([id, name]) => (
-              <button key={id} className={`chip ${topics.includes(id) ? "active" : ""}`} aria-pressed={topics.includes(id)}
-                onClick={() => setTopics((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))}>{name}</button>
-            ))}
+            {[...names].map(([id, name]) => {
+              // count within the chosen type (and relevance), so the numbers match what a click shows
+              const n = d.items.filter((x) => (kind === "all" || x.kind === kind) && (!relevantOnly || (x.relevance ?? 0) >= 2)
+                && x.topics.includes(id)).length;
+              if (!n && !topics.includes(id)) return null;
+              return <button key={id} className={`chip ${topics.includes(id) ? "active" : ""}`} aria-pressed={topics.includes(id)}
+                onClick={() => setTopics((t) => (t.includes(id) ? t.filter((x) => x !== id) : [...t, id]))}>{name} {n}</button>;
+            })}
             <label className="small"><input type="checkbox" checked={relevantOnly} onChange={(e) => setRelevantOnly(e.target.checked)} /> relevant to my research only</label>
           </div>
           {items.length === 0 && <p className="muted">Nothing matches these filters.</p>}

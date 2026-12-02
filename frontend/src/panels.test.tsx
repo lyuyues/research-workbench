@@ -147,7 +147,7 @@ describe("Trends", () => {
     fireEvent.click(screen.getByRole("tab", { name: "Academic 1" }));
     expect(titles()).toEqual(["Agents paper"]);
     fireEvent.click(screen.getByRole("tab", { name: "All 2" }));
-    fireEvent.click(screen.getByRole("button", { name: "VR" }));
+    fireEvent.click(screen.getByRole("button", { name: "VR 1" }));
     expect(titles()).toEqual(["Sleep AR app raises money"]);
     fireEvent.click(screen.getByRole("tab", { name: "Settings" }));
     fireEvent.change(screen.getByLabelText("Keywords for VR"), { target: { value: "sleep, sleepy\nVR" } });
