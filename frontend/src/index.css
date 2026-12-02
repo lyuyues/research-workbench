@@ -552,7 +552,13 @@ details.fold > :not(summary) { padding: 0 0 var(--sp-3) 1.5em; }
 .filter-line > .subnav { margin: 0; }
 .topic-chips { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-2); font-size: var(--fs-meta); }
 /* One column of full-width cards (a tab about one thing, e.g. one meeting) */
-.edit-doc textarea { width: 100%; font: inherit; font-size: var(--fs-body); padding: var(--sp-2); border: 1px solid var(--accent); border-radius: var(--r); background: var(--panel); color: var(--text); }
+/* Block editing in place: same type and spot as reading, no frame; a faint tint marks the block being edited */
+.block-editor .block .md > :first-child { margin-top: 0; }
+.block-editor .block .md > :last-child { margin-bottom: 0; }
+.block-editor .block { margin: 0 0 var(--sp-2); border-radius: 4px; }
+.block-editor .block:hover { background: color-mix(in srgb, var(--accent) 3%, transparent); }
+.block-edit { display: block; width: 100%; font: inherit; font-size: var(--fs-body); line-height: 1.6; padding: 0; margin: 0 0 var(--sp-2);
+  border: 0; outline: none; resize: none; border-radius: 4px; background: color-mix(in srgb, var(--accent) 6%, transparent); color: var(--text); field-sizing: content; }
 .edit-doc .mini-head { display: flex; gap: var(--sp-2); align-items: baseline; }
 .meeting-acts { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-bottom: var(--sp-2); }
 .stack { display: flex; flex-direction: column; gap: var(--sp-3); }

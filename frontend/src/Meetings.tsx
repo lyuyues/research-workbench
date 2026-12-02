@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import type { ReactNode } from "react";
-import { CheckItem, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
+import { BlockEditor, CheckItem, FileView, Inline, Markdown, Notice, PageTabs, Toolbar, ago, postJson, useJson } from "./common";
 import { useSubRoute } from "./route";
 import type { Check, PanelProps } from "./common";
 import { Replyable } from "./Cards";
@@ -231,7 +231,6 @@ function EditDoc({ kind, day, which, path, onError }: { kind: Kind; day: string;
   const [orig, setOrig] = useState<string | null>(null);
   const [base, setBase] = useState("");
   const [text, setText] = useState("");
-  const [editing, setEditing] = useState(false);
   const [state, setState] = useState<"" | "saving" | "saved">("");
   useEffect(() => {
     fetch(`/api/file?path=${encodeURIComponent(path)}`).then((r) => (r.ok ? r.json() : { text: "" }))
@@ -261,10 +260,7 @@ function EditDoc({ kind, day, which, path, onError }: { kind: Kind; day: string;
         {state && <span className="muted"> · {state}</span>}
         {text !== orig && <button className="linkish small" onClick={() => setText(orig)} title="Put back the text from when you opened it">Revert</button>}
         {which === "slack" && <button className="linkish small" onClick={() => void navigator.clipboard?.writeText(text)}>Copy</button>}</div>
-      {editing
-        ? <textarea autoFocus value={text} rows={Math.min(30, Math.max(6, text.split("\n").length + 1))} aria-label={`${which} ${day}`}
-            onChange={(e) => setText(e.target.value)} onBlur={() => setEditing(false)} />
-        : <div onDoubleClick={() => setEditing(true)} title="Double-click to edit"><Markdown text={text} base={path} /></div>}
+      <BlockEditor text={text} base={path} onChange={setText} />
     </div>
   );
 }

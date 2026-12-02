@@ -538,3 +538,40 @@ export function AudioMark({ title }: { title: string }) {
     </svg>
   );
 }
+
+/** Markdown shown as text; double-click one block (paragraph, heading, list item) to edit just that block in place,
+ *  in the same type and position. Only that block's source changes, so the rest of the file stays byte-for-byte. */
+export function BlockEditor({ text, base = "", onChange }: { text: string; base?: string; onChange: (t: string) => void }) {
+  const [edit, setEdit] = useState<number | null>(null);
+  const [draft, setDraft] = useState("");
+  // Blocks with their offsets in `text` (list items are blocks of their own)
+  const blocks: { start: number; end: number; raw: string }[] = [];
+  let at = 0;
+  const push = (raw: string) => {
+    const i = text.indexOf(raw, at);
+    if (i < 0 || !raw.trim()) return;
+    blocks.push({ start: i, end: i + raw.length, raw });
+    at = i + raw.length;
+  };
+  for (const tk of marked.lexer(text)) {
+    if (tk.type === "list") for (const it of (tk as { items: { raw: string }[] }).items) push(it.raw);
+    else push(tk.raw);
+  }
+  const commit = (i: number) => {
+    const b = blocks[i];
+    const tail = b.raw.match(/\s*$/)?.[0] ?? "";
+    const next = text.slice(0, b.start) + draft.replace(/\s+$/, "") + tail + text.slice(b.end);
+    setEdit(null);
+    if (next !== text) onChange(next);
+  };
+  return (
+    <div className="block-editor">
+      {blocks.map((b, i) => i === edit
+        ? <textarea key={i} className="block-edit" autoFocus value={draft} rows={draft.split("\n").length}
+            onChange={(e) => setDraft(e.target.value)} onBlur={() => commit(i)}
+            onKeyDown={(e) => { if (e.key === "Escape") setEdit(null); if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) commit(i); }} />
+        : <div key={i} className="block" onDoubleClick={() => { setDraft(b.raw.replace(/\s+$/, "")); setEdit(i); }}>
+            <Markdown text={b.raw} base={base} /></div>)}
+    </div>
+  );
+}
