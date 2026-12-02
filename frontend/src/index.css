@@ -349,7 +349,9 @@ table.sections .ask { padding: 2px 8px; }
 .zmark:hover { color: var(--muted); }
 .zmark.in { color: #cc2936; }
 .zmark:focus-visible { outline: 1px solid var(--accent); border-radius: 3px; }
-.brief-mark { flex: none; font-size: 14px; cursor: default; }
+/* 🎧 in colour = audio ready, grey = none yet */
+.brief-mark { flex: none; font-size: 14px; cursor: default; filter: grayscale(1); opacity: .3; }
+.brief-mark.on { filter: none; opacity: 1; }
 .reading-cite { font-size: var(--fs-meta); color: var(--muted); margin-top: var(--sp-1); }
 .reading-meta { display: flex; flex-wrap: nowrap; overflow: hidden; white-space: nowrap; height: 20px; align-items: center; gap: var(--sp-1) var(--sp-2); margin-top: var(--sp-1); font-size: var(--fs-meta); color: var(--muted); }
 .reading-meta .err { color: var(--err); }

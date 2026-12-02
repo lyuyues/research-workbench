@@ -41,7 +41,7 @@ function BookCard({ b, onMsg }: { b: Book; onMsg: (m: string) => void }) {
           : <span className="zmark" aria-hidden>Z</span>}
         {readHere ? <button className="reading-title" disabled={opening} onClick={read}>{b.title}</button>
           : <span className="reading-title">{b.title}</span>}
-        {b.audiobook && <span className="brief-mark" title="Audiobook ready">🎧</span>}
+        <span className={`brief-mark${b.audiobook ? " on" : ""}`} title={b.audiobook ? "Audiobook ready" : "No audiobook yet"}>🎧</span>
       </div>
       <div className="reading-cite">{[b.authors.slice(0, 2).join(", "), b.year, shelf(b)].filter(Boolean).join(" · ")}</div>
       <div className="book-progress small muted">
