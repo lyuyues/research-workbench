@@ -310,9 +310,11 @@ table.sections .ask { padding: 2px 8px; }
 .reader { display: flex; flex-direction: column; gap: 8px; }
 .reader-bar { position: sticky; top: 0; z-index: 3; background: var(--bg); padding: 4px 0; }
 .reader-title { flex: 1 1 200px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.reader-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w, 340px); gap: 12px; align-items: start; }
+/* Reader = one frame: contents | PDF | side, split by hairlines, all the same height */
+.reader-body { display: grid; grid-template-columns: minmax(0, 1fr) var(--side-w, 340px); gap: 0; align-items: stretch;
+  height: calc(100vh - 170px); border: 1px solid var(--line); border-radius: var(--r); overflow: hidden; background: var(--panel); }
 .pdf-wrap { position: relative; }
-.pdf-box { touch-action: pan-x pan-y; height: calc(100vh - 170px); overflow: auto; background: var(--tool); border: 1px solid var(--line); border-radius: 8px; padding: 12px; }
+.pdf-box { touch-action: pan-x pan-y; height: 100%; overflow: auto; background: var(--tool); padding: 12px; }
 .pdf-pages { will-change: transform; }
 .pdf-page { position: relative; margin: 0 auto 12px; background: #fff; box-shadow: 0 1px 4px rgb(0 0 0 / .15); }
 .pdf-page canvas { position: absolute; inset: 0; }
@@ -327,8 +329,7 @@ table.sections .ask { padding: 2px 8px; }
   border-radius: 8px; padding: 4px 6px; box-shadow: 0 2px 10px rgb(0 0 0 / .2); }
 .swatch { width: 22px; height: 22px; border-radius: 50%; border: 1px solid rgb(0 0 0 / .2); padding: 0; cursor: pointer; }
 .swatch.tiny { width: 12px; height: 12px; }
-.reader-side { position: sticky; top: 48px; max-height: calc(100vh - 170px); overflow: auto; background: var(--panel); border: 1px solid var(--line);
-  border-radius: 8px; padding: 8px 10px; }
+.reader-side { height: 100%; overflow: auto; border-left: 1px solid var(--line); padding: 8px 12px; }
 .hl { border-left: 4px solid; padding: 4px 8px; margin: 6px 0; border-radius: 2px; background: var(--tool); }
 .hl.active { outline: 1px solid var(--accent); }
 .hl.zotero { background: transparent; border-left-style: dashed; }
@@ -372,8 +373,7 @@ table.sections .ask { padding: 2px 8px; }
 @media (prefers-color-scheme: dark), (pointer: coarse) { .pdf-marks .mark { mix-blend-mode: normal; } }
 /* Reader full screen: covers nav + agent; PDF and side panel fill the viewport */
 .reader.full { position: fixed; inset: 0; z-index: 50; background: var(--bg); padding: 8px 16px 12px; }
-.reader.full .pdf-box { height: calc(100dvh - 20px); }
-.reader.full .reader-side { top: 0; max-height: calc(100dvh - 20px); }
+.reader.full .reader-body { height: calc(100dvh - 20px); }
 /* Full screen: toolbar slides away; a thin strip at the top edge brings it back after 1 s of hover */
 .reader.full .reader-bar { position: fixed; top: 0; left: 0; right: 0; z-index: 52; padding: 8px 16px; border-bottom: 1px solid var(--line);
   box-shadow: 0 2px 12px rgb(0 0 0 / .12); transform: translateY(-110%); transition: transform .2s ease; }
@@ -701,10 +701,8 @@ button.tag { cursor: pointer; }
 /* Reader: left contents panel (PDF bookmarks) */
 .reader.toc .reader-body { grid-template-columns: var(--toc-w, 250px) minmax(0, 1fr) var(--side-w, 340px); }
 .reader.toc.noside .reader-body { grid-template-columns: var(--toc-w, 250px) minmax(0, 1fr); }
-.reader-toc { position: sticky; top: 48px; max-height: calc(100vh - 170px); overflow: auto; background: var(--panel); border: 1px solid var(--line);
-  border-radius: 8px; padding: 8px 8px 10px; font-size: 13px; }
-.reader.full .reader-toc { top: 0; max-height: calc(100dvh - 20px); }
-.toc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.reader-toc { height: 100%; overflow: auto; border-right: 1px solid var(--line); padding: 8px 8px 10px; font-size: 13px; }
+.toc-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; min-height: 33px; }
 .toc-head b { flex: 1; }
 .toc-head .side-hide { border: 0; background: none; color: var(--muted); padding: 4px 6px; cursor: pointer; }
 .toc-head .side-hide:hover { color: var(--accent); }
@@ -783,3 +781,6 @@ button.tag { cursor: pointer; }
 .dz-ghost { border: 0; background: none; font: inherit; color: var(--muted); padding: 0; width: 100%; outline: none; }
 .dz-chip { border: 1px solid var(--line); border-radius: var(--r-pill); padding: 4px 12px; font-size: var(--fs-meta); background: var(--panel); }
 .agent-edge.dz-inline { position: static; display: inline-grid; place-items: center; margin: 0; }
+
+.reader-side > .ptabs { margin: -8px -12px 8px; padding: 0 12px; gap: 16px; align-items: center; }
+.reader-side > .ptabs .side-hide { order: 9; margin-left: auto; }

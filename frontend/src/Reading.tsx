@@ -301,16 +301,10 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
   // Full screen: the reader covers the whole app (and the browser goes full screen when it allows it).
   // Anything that talks to the agent leaves full screen first so the agent pane is visible.
   const [full, setFull] = useState(false);
-  // Side panel (Highlights / Notes / Zotero) can be collapsed in both modes; remembered per browser.
-  const [side, setSideRaw] = useState(() => { try { return localStorage.getItem("rp:reader-side") !== "0"; } catch { return true; } });
-  const setSide = (f: (x: boolean) => boolean) => setSideRaw((x) => {
-    const v = f(x);
-    try { localStorage.setItem("rp:reader-side", v ? "1" : "0"); } catch { /* ignore */ }
-    return v;
-  });
-  // Left panel: table of contents (the PDF's bookmarks); open/closed remembered per browser.
-  const [toc, setTocRaw] = useState(() => { try { return localStorage.getItem("rp:reader-toc") !== "0"; } catch { return true; } });
-  const setToc = (v: boolean) => { setTocRaw(v); try { localStorage.setItem("rp:reader-toc", v ? "1" : "0"); } catch { /* ignore */ } };
+  // Both side panels start folded: the paper first; contents (left) and Highlights / Notes / Zotero (right) open on demand.
+  const [side, setSideRaw] = useState(false);
+  const setSide = (f: (x: boolean) => boolean) => setSideRaw(f);
+  const [toc, setToc] = useState(false);
   const [outline, setOutline] = useState<OutlineItem[] | null>(null);
   const [curPage, setCurPage] = useState(0);
   const [goTo, setGoTo] = useState("");
@@ -536,7 +530,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
             onPointerDown={resizeDown} onDoubleClick={() => saveSideW(340)}
             onKeyDown={(e) => { if (e.key === "ArrowLeft") saveSideW(sideW + 24); else if (e.key === "ArrowRight") saveSideW(sideW - 24); }} />}
         <aside className="reader-side">
-          <div className="subnav sub2" role="tablist">
+          <div className="ptabs" role="tablist">
             <button className="side-hide" onClick={() => setSide(() => false)} title="Hide panel" aria-label="Hide side panel">»</button>
             {(["highlights", "notes", "zotero"] as const).map((t) => (
               <button key={t} role="tab" aria-selected={t === tab} className={t === tab ? "active" : ""} onClick={() => setTab(t)}>
