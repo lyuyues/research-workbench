@@ -100,7 +100,7 @@ ul.warnings { margin: 10px 0 0; padding: 8px 10px; list-style: none; background:
 .project-files { margin-bottom: 16px; }
 /* Child inclusion (status line in each child README): coloured underline; excluded children are struck through */
 .subnav button.inc-in, .inc-legend i.inc-in { box-shadow: inset 0 -3px 0 #2e9d5b; }
-.subnav button.inc-pilot, .inc-legend i.inc-pilot { box-shadow: inset 0 -3px 0 #d99a1e; }
+.subnav button.inc-pilot, .inc-legend i.inc-pilot { box-shadow: inset 0 -3px 0 #7d8fa9; }
 .subnav button.inc-out { text-decoration: line-through; opacity: .6; }
 .inc-legend { align-self: center; margin-left: 8px; white-space: nowrap; }
 .inc-legend i { display: inline-block; width: 14px; height: 10px; margin: 0 2px 0 8px; vertical-align: middle; }
