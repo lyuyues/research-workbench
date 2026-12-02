@@ -46,7 +46,7 @@ export function Projects({ project, onAsk, onPrompt }: PanelProps & { project?: 
             <span className="muted small">updated {t.updated ?? "?"} · synced {ago(t.mtime)}</span></div>
           <div className="table-wrap"><table>
             <thead><tr>{t.dashboard.header.map((h) => <th key={h}>{h}</th>)}</tr></thead>
-            <tbody>{t.dashboard.rows.filter((r) => mine(r[0])).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Inline text={c} base="research_tasks.md" />{j === 0 && <ProjectLinksInline all={links} name={c} />}</td>)}</tr>)}</tbody>
+            <tbody>{t.dashboard.rows.filter((r) => mine(r[0])).map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}><Inline text={c} base="research_tasks.md" /></td>)}</tr>)}</tbody>
           </table></div>
         </section>
       )}
