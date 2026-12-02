@@ -283,7 +283,7 @@ export function Meetings({ onPrompt, onReply }: PanelProps) {
   return (
     <div className="meetings">
       {d && <PageTabs tabs={["advisor", "group", "actions"] as const} active={tab} label="Meeting"
-        onPick={(t) => setSub(t === "advisor" ? [] : [t])}
+        onPick={(t) => { setRecap(null); setOpen(null); setSub(t === "advisor" ? [] : [t]); }}
         labels={{ advisor: d.kinds.advisor.title, group: d.kinds.group.title,
           actions: `Action items ${d.action_items.reduce((n, g) => n + g.items.filter((i) => !i.checked).length, 0)}` }} />}
       <Toolbar reload={m.reload} onPrompt={onPrompt} />
