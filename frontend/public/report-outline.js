@@ -23,7 +23,7 @@
     "  background:#fff;border-right:1px solid #e3e6eb;box-shadow:4px 0 16px rgba(0,0,0,.08);transform:translateX(-100%);transition:transform .2s;",
     "  font:13px/1.35 Inter,system-ui,sans-serif}",
     "body.ro-open #ro-drawer{transform:none}body.ro-open #ro-tab{left:" + W + "px}",
-    "#ro-drawer a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:4px 6px;border-radius:6px;color:#1f2430;text-decoration:none}",
+    "#ro-drawer a{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;padding:0 6px;margin:6px 0;border-radius:6px;color:#1f2430;text-decoration:none}",
     "#ro-drawer a:hover{background:#f1f3f6}#ro-drawer a.on{color:#2f5bd3;font-weight:600}",
     "#ro-drawer a.l2{font-weight:600}#ro-drawer a.l2:not(:first-child){margin-top:10px}",
     "#ro-drawer a.l3,#ro-drawer a.l4{font-size:12px;color:#4b5563;border-left:1px solid #e3e6eb;border-radius:0 6px 6px 0;margin-left:8px}",
