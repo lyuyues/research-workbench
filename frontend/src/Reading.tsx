@@ -212,26 +212,25 @@ export function Tags({ tags, all, onChange }: { tags: string[]; all: string[]; o
   );
 }
 
-/** Zotero's red "Z" before a card title when the paper is in Zotero; grey when it is not (yet). */
-function ZoteroMark({ p }: { p: Paper }) {
-  const z = p.zotero.state;
-  const inZ = z === "synced" || z === "pending" || z === "error";
-  return <span className={`zmark${inZ ? " in" : ""}`} title={p.zotero.error ?? Z_LABEL[z]} aria-hidden>Z</span>;
-}
-
-/** Zotero state as a toggle: click "Not in Zotero" to add; click "In Zotero" to move it to Zotero's trash (asks first). */
-function ZoteroToggle({ p, onSet }: { p: Paper; onSet: (on: boolean) => void }) {
+/** Zotero's "Z": red = in Zotero, grey = not. Clicking it asks first (small popover), then adds or moves it to Zotero's trash. */
+function ZoteroMark({ p, onSet }: { p: Paper; onSet: (on: boolean) => void }) {
   const [ask, setAsk] = useState(false);
   const z = p.zotero.state;
   const inZ = z === "synced" || z === "pending" || z === "error";
-  if (ask) return (
-    <span className="zotero-confirm">Move to Zotero trash?
-      <button className="linkish err" onClick={() => { setAsk(false); onSet(false); }}>Remove</button>
-      <button className="linkish" onClick={() => setAsk(false)}>Keep</button></span>
-  );
   return (
-    <button className={`status-pill ${inZ ? "st-reading" : ""} ${z === "error" ? "err" : ""}`} title={p.zotero.error ?? p.zotero.bridge_state ?? ""}
-      onClick={() => (inZ ? setAsk(true) : onSet(z === "off"))}>{Z_LABEL[z]}</button>
+    <span className="zmark-wrap" onKeyDown={(e) => { if (e.key === "Escape") setAsk(false); }}>
+      <button className={`zmark${inZ ? " in" : ""}`} title={p.zotero.error ?? Z_LABEL[z]} aria-label={Z_LABEL[z]}
+        onClick={(e) => { e.stopPropagation(); setAsk((a) => !a); }}>Z</button>
+      {ask && (
+        <span className="popover" role="dialog" aria-label="Confirm Zotero change">
+          {inZ ? "Move to Zotero trash?" : "Add to Zotero?"}
+          <span className="popover-actions">
+            <button className={inZ ? "danger" : "primary"} autoFocus onClick={() => { setAsk(false); onSet(!inZ); }}>{inZ ? "Remove" : "Add"}</button>
+            <button onClick={() => setAsk(false)}>Cancel</button>
+          </span>
+        </span>
+      )}
+    </span>
   );
 }
 
@@ -244,8 +243,11 @@ function PaperCard({ p, allTags, onOpen, onChanged, onError }: { p: Paper; allTa
   };
   return (
     <article className={`card paper reading-card s-${p.status}`}>
-      <button className="reading-title" onClick={onOpen}><ZoteroMark p={p} />{p.title}
-        {p.brief && <span className="brief-mark" title="Audio brief ready" aria-hidden>🎧</span>}</button>
+      <div className="reading-head">
+        <ZoteroMark p={p} onSet={(on) => set({ zotero: on })} />
+        <button className="reading-title" onClick={onOpen}>{p.title}</button>
+        {p.brief && <span className="brief-mark" title="Audio brief ready">🎧</span>}
+      </div>
       <div className="reading-cite">{cite(p)}</div>
       <div className="reading-meta">
         <Stars value={p.rating ?? 0} onChange={(n) => set({ rating: n })} />
@@ -612,7 +614,7 @@ function Reader({ id, onBack, onAsk: ask, onPrompt: prompt, onError }: { id: str
 
           {tab === "zotero" && (
             <div className="small">
-              <p><ZoteroToggle p={p} onSet={async (on) => { await postJson(`/api/reading/paper/${id}`, { zotero: on }); d.reload(); }} />
+              <p><ZoteroMark p={p} onSet={async (on) => { await postJson(`/api/reading/paper/${id}`, { zotero: on }); d.reload(); }} /> {Z_LABEL[p.zotero.state]}
                 {p.zotero.synced_at ? ` · last sync ${when(p.zotero.synced_at)}` : ""}</p>
               {p.zotero.error && <p className="error">{p.zotero.error}</p>}
               {p.zotero.bridge_state && <p className="muted">Mac bridge: {p.zotero.bridge_state}</p>}
